@@ -1,0 +1,55 @@
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
+Found 13 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, contenttypes, makerspace, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying makerspace.0001_initial... OK
+  Applying makerspace.0002_booking_trigger... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.YlcgX9/work/workspace/staticfiles/
+  mw_instance = middleware(adapted_handler)
+ok
+test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
+test_after_cooldown_books_201 (verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201) ... ok
+test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api) ... ok
+test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409) ... ok
+test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403) ... ok
+test_legacy_catalog_api_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_api_unchanged) ... ok
+test_legacy_catalog_page_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_page_unchanged) ... ok
+test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403) ... ok
+test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... ok
+test_valid_badge_books_201 (verifier.test_booking_rules.BookingRulesTest.test_valid_badge_books_201) ... ok
+test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds) ... ok
+test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.197s
+
+OK
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
+verifier exit=0 elapsed=4s
+state=alt_impl exit=0 elapsed=4s
+date=2026-12-28T18:00:14Z

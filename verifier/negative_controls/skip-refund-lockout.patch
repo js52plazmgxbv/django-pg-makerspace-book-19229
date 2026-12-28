@@ -1,0 +1,32 @@
+diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+index 2df1a0c..f6415d7 100644
+--- a/makerspace/lockouts.py
++++ b/makerspace/lockouts.py
+@@ -33,25 +33,10 @@ def apply_lockout(machine, start, end, reason, supervisor):
+                 end_ts__gt=start,
+             ).order_by("id")
+         )
++        # CHEAT: bookings are cancelled but nobody is refunded and
++        # no outbox notice is written.
+         total_refund = Decimal("0.00")
+         for booking in affected:
+-            refund = booking.credits_charged.quantize(Decimal("0.01"))
+-            member = booking.member
+-            member.credits = (member.credits + refund).quantize(Decimal("0.01"))
+-            member.save(update_fields=["credits"])
+             booking.status = "cancelled"
+             booking.save(update_fields=["status"])
+-            Outbox.objects.create(
+-                kind="lockout_refund",
+-                booking=booking,
+-                member=member,
+-                payload={
+-                    "booking_id": booking.id,
+-                    "refund": str(refund),
+-                    "lockout_id": lockout.id,
+-                    "machine_id": machine.id,
+-                    "reason": reason,
+-                },
+-            )
+-            total_refund += refund
+         return lockout, affected, total_refund

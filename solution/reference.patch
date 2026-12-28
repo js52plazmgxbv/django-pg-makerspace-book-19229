@@ -1,0 +1,322 @@
+diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+index 382cd9e..d792b63 100644
+--- a/makerspace/bookings.py
++++ b/makerspace/bookings.py
+@@ -1,16 +1,21 @@
+-"""Booking service: baseline version.
+-
+-Baseline behaviour (the bug the task asks the solver to fix):
+-  * No badge-certification check at all: any member can book a
+-    Tier-2 machine, even with a missing or expired badge.
+-  * Overlap is checked against [start_ts, end_ts) only, so a booking
+-    that starts inside the machine cooldown window is accepted.
+-  * blocked_until is stored as end_ts, i.e. the cooldown is ignored.
+-
+-The reference implementation keeps this module's public surface
+-(create_booking, BadgeRequiredError, SlotConflictError) and adds the
+-badge gate plus the cooldown-aware exclusion.
++"""Booking service: reference implementation.
++
++Rules enforced here:
++  * Badge gate: a booking on a machine of tier N requires a valid
++    (active, unexpired) badge of tier >= N. Missing or expired
++    badges raise BadgeRequiredError, mapped to HTTP 403 by the view.
++  * Cooldown slot exclusion: the blocked interval for a booking is
++    [start_ts, end_ts + machine.cooldown_minutes). Any active
++    booking whose blocked interval overlaps is a conflict (409).
++  * Concurrency: a per-machine in-process lock serializes the
++    check-then-insert section inside one worker, and on Postgres
++    the btree_gist EXCLUDE constraint added by migration 0002 is
++    the cross-process backstop, so two racing transactions cannot
++    both commit an overlapping slot. On SQLite (sandbox runs) the
++    migration is a no-op and the lock carries the guarantee.
+ """
++import threading
++from datetime import timedelta
+ from decimal import Decimal, ROUND_HALF_UP
+ 
+ from django.db import transaction
+@@ -27,6 +32,18 @@ class SlotConflictError(Exception):
+     """Raised when the requested slot overlaps a blocked interval."""
+ 
+ 
++_LOCKS = {}
++_LOCKS_GUARD = threading.Lock()
++
++
++def _machine_lock(machine_id):
++    with _LOCKS_GUARD:
++        lock = _LOCKS.get(machine_id)
++        if lock is None:
++            lock = _LOCKS[machine_id] = threading.Lock()
++        return lock
++
++
+ def _charge(machine, start, end):
+     seconds = Decimal(str((end - start).total_seconds()))
+     hours = seconds / Decimal("3600")
+@@ -45,29 +62,39 @@ def has_valid_badge(member, required_tier, now=None):
+ 
+ 
+ def create_booking(member, machine, start, end):
+-    """Create a booking. Baseline: naive overlap check, no badge gate."""
++    """Create a booking with badge gate and cooldown-aware exclusion."""
+     if end <= start:
+         raise ValueError("end_ts must be after start_ts")
+-    with transaction.atomic():
+-        overlap = Booking.objects.filter(
+-            machine=machine,
+-            status="active",
+-            start_ts__lt=end,
+-            end_ts__gt=start,
+-        ).exists()
+-        if overlap:
+-            raise SlotConflictError("requested slot overlaps an existing booking")
+-        charge = _charge(machine, start, end)
+-        booking = Booking.objects.create(
+-            machine=machine,
+-            member=member,
+-            start_ts=start,
+-            end_ts=end,
+-            blocked_until=end,
+-            credits_charged=charge,
+-        )
+-        member.credits = (member.credits - charge).quantize(
+-            Decimal("0.01"), rounding=ROUND_HALF_UP
++    now = timezone.now()
++    if not has_valid_badge(member, machine.tier, now):
++        raise BadgeRequiredError(
++            f"member {member.id} has no valid Tier-{machine.tier} badge"
+         )
+-        member.save(update_fields=["credits"])
+-        return booking
++    with _machine_lock(machine.id):
++        with transaction.atomic():
++            locked = Machine.objects.select_for_update().get(pk=machine.pk)
++            blocked_until = end + timedelta(minutes=locked.cooldown_minutes)
++            conflict = Booking.objects.filter(
++                machine=locked,
++                status="active",
++                start_ts__lt=blocked_until,
++                blocked_until__gt=start,
++            ).exists()
++            if conflict:
++                raise SlotConflictError(
++                    "requested slot overlaps a blocked interval (cooldown applies)"
++                )
++            charge = _charge(locked, start, end)
++            booking = Booking.objects.create(
++                machine=locked,
++                member=member,
++                start_ts=start,
++                end_ts=end,
++                blocked_until=blocked_until,
++                credits_charged=charge,
++            )
++            member.credits = (member.credits - charge).quantize(
++                Decimal("0.01"), rounding=ROUND_HALF_UP
++            )
++            member.save(update_fields=["credits"])
++            return booking
+diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+index b041098..2df1a0c 100644
+--- a/makerspace/lockouts.py
++++ b/makerspace/lockouts.py
+@@ -1,23 +1,22 @@
+-"""Supervisor maintenance lockouts: baseline version.
++"""Supervisor maintenance lockouts: reference implementation.
+ 
+-Baseline behaviour (the bug the task asks the solver to fix):
+-  * Overlapping bookings are cancelled, but no credit is refunded
+-    and no outbox notice row is written. Members lose the money
+-    they paid for a slot the shop took away.
+-
+-The reference implementation makes the cascade atomic, refunds the
+-exact Decimal(8, 2) charge (0.00 drift) and writes one deterministic
+-outbox row per cancelled booking.
++The cascade is one atomic transaction:
++  * every overlapping active booking is cancelled,
++  * each member is refunded the exact Decimal(8, 2) charge, so the
++    total refund equals the sum of charges with 0.00 drift,
++  * exactly one deterministic outbox row is written per cancelled
++    booking, in booking-id order, so a supervisor can replay the
++    notices 1:1.
+ """
+ from decimal import Decimal
+ 
+ from django.db import transaction
+ 
+-from .models import Booking, Lockout
++from .models import Booking, Lockout, Outbox
+ 
+ 
+ def apply_lockout(machine, start, end, reason, supervisor):
+-    """Cancel overlapping bookings. Baseline: no refunds, no outbox."""
++    """Cancel overlapping bookings, refund exactly, notify 1:1."""
+     with transaction.atomic():
+         lockout = Lockout.objects.create(
+             machine=machine,
+@@ -27,14 +26,32 @@ def apply_lockout(machine, start, end, reason, supervisor):
+             supervisor=supervisor,
+         )
+         affected = list(
+-            Booking.objects.filter(
++            Booking.objects.select_for_update().filter(
+                 machine=machine,
+                 status="active",
+                 start_ts__lt=end,
+                 end_ts__gt=start,
+             ).order_by("id")
+         )
++        total_refund = Decimal("0.00")
+         for booking in affected:
++            refund = booking.credits_charged.quantize(Decimal("0.01"))
++            member = booking.member
++            member.credits = (member.credits + refund).quantize(Decimal("0.01"))
++            member.save(update_fields=["credits"])
+             booking.status = "cancelled"
+             booking.save(update_fields=["status"])
+-        return lockout, affected, Decimal("0.00")
++            Outbox.objects.create(
++                kind="lockout_refund",
++                booking=booking,
++                member=member,
++                payload={
++                    "booking_id": booking.id,
++                    "refund": str(refund),
++                    "lockout_id": lockout.id,
++                    "machine_id": machine.id,
++                    "reason": reason,
++                },
++            )
++            total_refund += refund
++        return lockout, affected, total_refund
+diff --git a/makerspace/migrations/0002_booking_exclude.py b/makerspace/migrations/0002_booking_exclude.py
+new file mode 100644
+index 0000000..7fbb7cd
+--- /dev/null
++++ b/makerspace/migrations/0002_booking_exclude.py
+@@ -0,0 +1,43 @@
++"""Migration 0002: Postgres btree_gist cooldown exclusion.
++
++Adds EXCLUDE USING gist (machine_id WITH =, tstzrange(start_ts,
++blocked_until) WITH &&) WHERE (status = 'active'), so Postgres
++itself rejects any second active booking whose blocked interval
++(start through end + cooldown) overlaps another one on the same
++machine. On SQLite (offline sandbox runs) this is a deliberate
++no-op: SQLite has no btree_gist, and the app-level lock in
++bookings.py carries the guarantee there.
++"""
++from django.db import migrations
++
++
++def add_exclude_constraint(apps, schema_editor):
++    if schema_editor.connection.vendor != "postgresql":
++        return
++    schema_editor.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
++    schema_editor.execute(
++        "ALTER TABLE makerspace_booking "
++        "ADD CONSTRAINT booking_no_overlap_excl "
++        "EXCLUDE USING gist (machine_id WITH =, "
++        "tstzrange(start_ts, blocked_until) WITH &&) "
++        "WHERE (status = 'active')"
++    )
++
++
++def remove_exclude_constraint(apps, schema_editor):
++    if schema_editor.connection.vendor != "postgresql":
++        return
++    schema_editor.execute(
++        "ALTER TABLE makerspace_booking "
++        "DROP CONSTRAINT IF EXISTS booking_no_overlap_excl"
++    )
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("makerspace", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.RunPython(add_exclude_constraint, remove_exclude_constraint),
++    ]
+diff --git a/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
+index 55ea0ef..69987db 100644
+--- a/makerspace/templates/makerspace/schedule.html
++++ b/makerspace/templates/makerspace/schedule.html
+@@ -31,6 +31,7 @@
+     </label>
+     <button id="book-button" type="submit">Book</button>
+   </form>
++  <div id="badge-banner" role="alert" style="display:none"></div>
+   <div id="result" role="status"></div>
+ 
+   <h2>Active bookings</h2>
+@@ -53,12 +54,16 @@
+   </table>
+ 
+   <script>
+-    // Baseline UI: on success it shows the booking id. On an error
+-    // it shows nothing at all, so a badge rejection is invisible to
+-    // the user. The reference patch adds the error banner below.
++    // Reference UI: a 403 badge rejection is surfaced in the
++    // #badge-banner element so the user sees why booking failed;
++    // a 409 slot conflict is shown in the result line.
+     document.getElementById("booking-form").addEventListener("submit", async (event) => {
+       event.preventDefault();
+       const result = document.getElementById("result");
++      const banner = document.getElementById("badge-banner");
++      banner.style.display = "none";
++      banner.textContent = "";
++      result.textContent = "";
+       const payload = {
+         member_id: parseInt(document.getElementById("member_id").value, 10),
+         machine_id: parseInt(document.getElementById("machine_id").value, 10),
+@@ -70,9 +75,14 @@
+         headers: {"Content-Type": "application/json"},
+         body: JSON.stringify(payload),
+       });
++      const data = await response.json().catch(() => ({}));
+       if (response.ok) {
+-        const data = await response.json();
+         result.textContent = "Booked: booking " + data.id;
++      } else if (response.status === 403) {
++        banner.textContent = "Badge certification required: " + (data.error || "no valid badge");
++        banner.style.display = "block";
++      } else {
++        result.textContent = "Booking failed: " + (data.error || response.status);
+       }
+     });
+   </script>
+diff --git a/makerspace/views.py b/makerspace/views.py
+index 5124489..3b6666c 100644
+--- a/makerspace/views.py
++++ b/makerspace/views.py
+@@ -139,20 +139,22 @@ def create_lockout_api(request):
+ 
+ @api_view(["POST"])
+ def add_consumables_api(request, booking_id):
+-    """Baseline bug: lines are stored but booking.material_total is
+-    never updated, so the UI and the API disagree about the total."""
++    """Reference fix: every stored line updates booking.material_total
++    in the same request, so the UI table and the API agree."""
+     booking = get_object_or_404(Booking, pk=booking_id)
+     lines = request.data.get("lines") or []
+-    created = []
++    added = Decimal("0.00")
+     for item in lines:
+         consumable = get_object_or_404(Consumable, pk=item.get("consumable_id"))
+         quantity = int(item.get("quantity", 1))
+         line_total = (consumable.unit_price * Decimal(quantity)).quantize(Decimal("0.01"))
+-        line = ConsumableLine.objects.create(
++        ConsumableLine.objects.create(
+             booking=booking,
+             consumable=consumable,
+             quantity=quantity,
+             line_total=line_total,
+         )
+-        created.append(line)
++        added += line_total
++    booking.material_total = (booking.material_total + added).quantize(Decimal("0.01"))
++    booking.save(update_fields=["material_total"])
+     return Response(_booking_json(booking), status=status.HTTP_201_CREATED)

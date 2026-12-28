@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_shop &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    environment:
+      DB_ENGINE: postgres
+      POSTGRES_DB: makerspace
+      POSTGRES_USER: makerspace
+      POSTGRES_PASSWORD: makerspace-dev
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: makerspace
+      POSTGRES_USER: makerspace
+      POSTGRES_PASSWORD: makerspace-dev
+    volumes:
+      - makerspace_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U makerspace -d makerspace"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  makerspace_pgdata:

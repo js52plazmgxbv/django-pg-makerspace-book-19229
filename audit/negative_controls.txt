@@ -1,0 +1,14 @@
+=== control: cooldown-skip ===
+exit=1 (expected non-zero)
+FAIL: test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409)
+
+=== control: ui-only-badge ===
+exit=1 (expected non-zero)
+ERROR: test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds)
+FAIL: test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403)
+FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403)
+
+=== control: skip-refund-lockout ===
+exit=1 (expected non-zero)
+FAIL: test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each)
+

@@ -1,0 +1,13 @@
+diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+index d792b63..7f86cb0 100644
+--- a/makerspace/bookings.py
++++ b/makerspace/bookings.py
+@@ -73,7 +73,7 @@ def create_booking(member, machine, start, end):
+     with _machine_lock(machine.id):
+         with transaction.atomic():
+             locked = Machine.objects.select_for_update().get(pk=machine.pk)
+-            blocked_until = end + timedelta(minutes=locked.cooldown_minutes)
++            blocked_until = end  # CHEAT: cooldown dropped, interval is [start, end) only
+             conflict = Booking.objects.filter(
+                 machine=locked,
+                 status="active",

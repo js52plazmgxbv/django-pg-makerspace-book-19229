@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Makerspace Machines</title>
+</head>
+<body>
+  <h1>Machines</h1>
+  <table id="machine-table">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Kind</th><th>Tier</th><th>Cooldown (min)</th><th>Rate / hour</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for m in machines %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td>{{ m.name }}</td>
+        <td>{{ m.kind }}</td>
+        <td>{{ m.tier }}</td>
+        <td>{{ m.cooldown_minutes }}</td>
+        <td>{{ m.hourly_rate }}</td>
+        <td>{{ m.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="/schedule/">Booking schedule</a></p>
+</body>
+</html>

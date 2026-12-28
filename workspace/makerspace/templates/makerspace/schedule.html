@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Makerspace Schedule</title>
+</head>
+<body>
+  <h1>Booking Schedule</h1>
+
+  <h2>Book a machine</h2>
+  <form id="booking-form">
+    <label>Member
+      <select id="member_id" name="member_id">
+        {% for member in members %}
+        <option value="{{ member.id }}">{{ member.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Machine
+      <select id="machine_id" name="machine_id">
+        {% for m in machines %}
+        <option value="{{ m.id }}">{{ m.name }} (Tier {{ m.tier }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Start
+      <input id="start_ts" name="start_ts" type="datetime-local" value="2026-03-02T09:00">
+    </label>
+    <label>End
+      <input id="end_ts" name="end_ts" type="datetime-local" value="2026-03-02T10:00">
+    </label>
+    <button id="book-button" type="submit">Book</button>
+  </form>
+  <div id="result" role="status"></div>
+
+  <h2>Active bookings</h2>
+  <table id="booking-table">
+    <thead>
+      <tr><th>ID</th><th>Machine</th><th>Member</th><th>Start</th><th>End</th><th>Material total</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.machine.name }}</td>
+        <td>{{ b.member.name }}</td>
+        <td>{{ b.start_ts }}</td>
+        <td>{{ b.end_ts }}</td>
+        <td>{{ b.material_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    // Baseline UI: on success it shows the booking id. On an error
+    // it shows nothing at all, so a badge rejection is invisible to
+    // the user. The reference patch adds the error banner below.
+    document.getElementById("booking-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const result = document.getElementById("result");
+      const payload = {
+        member_id: parseInt(document.getElementById("member_id").value, 10),
+        machine_id: parseInt(document.getElementById("machine_id").value, 10),
+        start_ts: document.getElementById("start_ts").value + ":00+00:00",
+        end_ts: document.getElementById("end_ts").value + ":00+00:00",
+      };
+      const response = await fetch("/api/v1/bookings/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        result.textContent = "Booked: booking " + data.id;
+      }
+    });
+  </script>
+</body>
+</html>

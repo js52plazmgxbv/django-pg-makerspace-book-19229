@@ -1,0 +1,40 @@
+id: django-pg-makerspace-book-19229
+title: Extend a Django + Postgres makerspace catalog with badge gating, cooldown slots, lockout refunds, and consumable billing
+kind: B5 functional development
+difficulty: hard
+stack:
+  language: Python 3.12
+  framework: Django 5.1 with Django REST Framework 3.15
+  database: Postgres 16 (docker-compose) and SQLite (offline sandbox runs)
+  server: Gunicorn 23 with WhiteNoise 6.8
+  browser_tests: Playwright 1.49 with Chromium
+seed: 419229
+fixtures:
+  machines: 16
+  members: 50
+  bookings: 120
+  badges: 45
+  consumables: 8
+workspace: workspace/
+reference_solution: solution/solve.sh and solution/reference.patch
+alt_implementation: solution/alt_impl/apply_alt_impl.sh and solution/alt_impl/alt_impl.patch
+verifier: verifier/run_verifier.sh
+verifier_matrix: verifier/run_matrix.sh
+time_limits:
+  cold_build_seconds: 90
+  verifier_seconds: 45
+acceptance_criteria:
+  - id: AC1
+    text: One complete Django + Postgres functional-development task: task statement, initial workspace, reference solution, and verifier are all present.
+  - id: AC2
+    text: The environment starts on its own and reproduces deterministically (seed 419229, identical seed SHA-256 across runs).
+  - id: AC3
+    text: The verifier is independently designed, covers function and regression, and checks expired-badge 403, 16-way cooldown booking (1x 201, 15x 409), 0.00-drift lockout refunds with 1:1 outbox rows, consumable totals, legacy catalog parity, and Playwright UI flows.
+  - id: AC4
+    text: Incomplete implementations and test evasions fail; two different correct implementations pass.
+  - id: AC5
+    text: Sources and license are documented, with an AI training, evaluation, and modification grant.
+rules:
+  - No Chinese characters, subtitles, captions, seals, or watermarks are relevant here; the hard rule for this codebase is no real personal data and no secrets anywhere.
+  - Money is always Decimal(8, 2); refunds must be exact.
+  - Legacy routes GET /api/v1/machines/ and GET /machines/ must keep returning HTTP 200 with the same catalog shape.
