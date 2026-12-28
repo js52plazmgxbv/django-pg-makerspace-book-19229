@@ -1,6 +1,6 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
-Found 13 test(s).
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Found 15 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, contenttypes, makerspace, sessions
@@ -29,11 +29,13 @@ Running migrations:
   Applying makerspace.0002_booking_exclude... OK
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.YlcgX9/work/workspace/staticfiles/
+test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... ok
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.LTNy6q/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
 test_after_cooldown_books_201 (verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201) ... ok
+test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync) ... ok
 test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api) ... ok
 test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409) ... ok
 test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403) ... ok
@@ -46,10 +48,10 @@ test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_
 test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 2.986s
+Ran 15 tests in 3.112s
 
 OK
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.YlcgX9/work/workspace/test_db.sqlite3')...
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
 verifier exit=0 elapsed=4s
 state=oracle exit=0 elapsed=4s
-date=2026-12-28T18:00:10Z
+date=2026-12-28T18:06:23Z

@@ -1,0 +1,11 @@
+--- a/makerspace/lockouts.py
++++ b/makerspace/lockouts.py
+@@ -17,7 +17,7 @@
+ 
+ def apply_lockout(machine, start, end, reason, supervisor):
+     """Cancel overlapping bookings, refund exactly, notify 1:1."""
+-    with transaction.atomic():
++    if True:  # CHEAT: no atomic transaction, partial refunds persist on failure
+         lockout = Lockout.objects.create(
+             machine=machine,
+             start_ts=start,

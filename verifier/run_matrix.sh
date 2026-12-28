@@ -69,7 +69,7 @@ if [ "$alt_status" -ne 0 ]; then echo "MATRIX FAIL: alt_impl failed"; fail=1; fi
 
 # 4. negative controls: each must fail, and the log must name the test.
 : > "$AUDIT/negative_controls.txt"
-for control in cooldown-skip ui-only-badge skip-refund-lockout; do
+for control in cooldown-skip ui-only-badge skip-refund-lockout hardcode-consumables legacy-route-break non-atomic-refund; do
     run_state "control_${control}" \
         "$ROOT/solution/reference.patch" \
         "$ROOT/verifier/negative_controls/${control}.patch"
@@ -156,7 +156,7 @@ echo "sha256sum -c exit=$sha_status"
 if [ "$sha_status" -ne 0 ]; then echo "MATRIX FAIL: sha256sum check"; fail=1; fi
 
 if [ "$fail" -eq 0 ]; then
-    echo "MATRIX OK: nop failed, oracle passed, alt_impl passed, 3 controls failed, seed deterministic, sha256sum ok"
+    echo "MATRIX OK: nop failed, oracle passed, alt_impl passed, 6 controls failed, seed deterministic, sha256sum ok"
 else
     echo "MATRIX FAILED"
 fi

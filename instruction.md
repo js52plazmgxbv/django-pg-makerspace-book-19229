@@ -98,7 +98,7 @@ docker compose up --build
 bash verifier/run_verifier.sh
 
 # full matrix: nop fails, reference passes, alt impl passes,
-# three cheating controls fail, seed hash and sha256sum checked
+# six cheating controls fail, seed hash and sha256sum checked
 bash verifier/run_matrix.sh
 ```
 
@@ -121,5 +121,5 @@ installed and skips itself with an explicit reason when it is not.
 missing badges get 403, valid badges get 201, a booking inside the
 cooldown gets 409, a booking at `blocked_until` gets 201, 16
 parallel posts give 1x 201 and 15x 409, a lockout refunds exactly
-with 1:1 outbox rows, consumable totals agree across UI and API,
+with 1:1 outbox rows and rolls back fully when a notice write fails, consumable totals agree across UI and API for two different quantity sets,
 and both legacy catalog routes still return 200.

@@ -26,7 +26,7 @@ machine catalog routes intact.
 - `verifier/`: `run_verifier.sh` plus behavior-only Django API
   tests, lockout tests, and a Playwright UI test. `run_matrix.sh`
   runs the full matrix: nop fails, reference passes, alt impl
-  passes, three cheating controls fail.
+  passes, six cheating controls fail.
 - `audit/`: real executed logs from the matrix run, the SPDX
   inventory, the compliance scan, seed hashes, and `SHA256SUMS`.
 - `Dockerfile` and `docker-compose.yml`: offline two-container

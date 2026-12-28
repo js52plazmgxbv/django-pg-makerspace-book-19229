@@ -31,7 +31,7 @@ acceptance_criteria:
   - id: AC3
     text: The verifier is independently designed, covers function and regression, and checks expired-badge 403, 16-way cooldown booking (1x 201, 15x 409), 0.00-drift lockout refunds with 1:1 outbox rows, consumable totals, legacy catalog parity, and Playwright UI flows.
   - id: AC4
-    text: Incomplete implementations and test evasions fail; two different correct implementations pass.
+    text: Incomplete implementations and test evasions fail (six negative controls); two different correct implementations pass.
   - id: AC5
     text: Sources and license are documented, with an AI training, evaluation, and modification grant.
 rules:

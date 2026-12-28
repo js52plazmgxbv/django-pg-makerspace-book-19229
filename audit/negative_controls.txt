@@ -10,5 +10,18 @@ FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTe
 
 === control: skip-refund-lockout ===
 exit=1 (expected non-zero)
+FAIL: test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure)
 FAIL: test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each)
+
+=== control: hardcode-consumables ===
+exit=1 (expected non-zero)
+FAIL: test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync)
+
+=== control: legacy-route-break ===
+exit=1 (expected non-zero)
+FAIL: test_legacy_catalog_api_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_api_unchanged)
+
+=== control: non-atomic-refund ===
+exit=1 (expected non-zero)
+FAIL: test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure)
 
