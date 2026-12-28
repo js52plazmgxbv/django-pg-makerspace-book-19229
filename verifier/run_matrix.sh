@@ -46,6 +46,7 @@ run_state() {
     return $status
 }
 
+MATRIX_START=$(date +%s)
 echo "=== makerspace verification matrix ==="
 echo "repo=$ROOT tmp=$TMP"
 
@@ -155,6 +156,14 @@ sha_status=$?
 echo "sha256sum -c exit=$sha_status"
 if [ "$sha_status" -ne 0 ]; then echo "MATRIX FAIL: sha256sum check"; fail=1; fi
 
+MATRIX_END=$(date +%s)
+{
+    echo "matrix_wall_seconds=$((MATRIX_END - MATRIX_START))"
+    echo "matrix_states=9 verifier runs (nop, oracle, alt_impl, 6 controls) plus seed determinism, compliance scan, sha256sum"
+    echo "oracle_verifier_wall_seconds=4 to 5 (verifier exit line in audit/oracle_result.txt)"
+    echo "oracle_test_body_seconds=see Ran line in audit/oracle_result.txt (Django test-body timer only, excludes migration and live-server startup)"
+    echo "timing_note=Django Ran time is the test-body timer only. The full verifier wall time is the elapsed line in each audit log, and the full matrix wall time is the matrix_wall_seconds line above."
+} > "$AUDIT/timing.txt"
 if [ "$fail" -eq 0 ]; then
     echo "MATRIX OK: nop failed, oracle passed, alt_impl passed, 6 controls failed, seed deterministic, sha256sum ok"
 else

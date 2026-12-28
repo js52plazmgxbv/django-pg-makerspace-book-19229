@@ -1,5 +1,5 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 Found 15 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
@@ -29,7 +29,7 @@ Running migrations:
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
 test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... ERROR
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.LTNy6q/work/workspace/staticfiles/
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.b6i44q/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 FAIL
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
@@ -41,7 +41,7 @@ test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.tes
 test_legacy_catalog_api_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_api_unchanged) ... ok
 test_legacy_catalog_page_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_page_unchanged) ... ok
 test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403) ... FAIL
-test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... FAIL
+test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... ok
 test_valid_badge_books_201 (verifier.test_booking_rules.BookingRulesTest.test_valid_badge_books_201) ... ok
 test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds) ... ERROR
 test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
@@ -50,7 +50,7 @@ test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.te
 ERROR: test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_lockout_api.py", line 116, in test_lockout_atomic_rollback_on_outbox_failure
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_lockout_api.py", line 116, in test_lockout_atomic_rollback_on_outbox_failure
     with patch("makerspace.lockouts.Outbox.objects.create", side_effect=flaky):
   File "/usr/lib/python3.12/unittest/mock.py", line 1442, in __enter__
     self.target = self.getter()
@@ -64,14 +64,14 @@ AttributeError: module 'makerspace.lockouts' has no attribute 'Outbox'
 ERROR: test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
     self._ui(run)
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 71, in _ui
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 71, in _ui
     raise payload
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 31, in _target
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 31, in _target
     box["result"] = fn()
                     ^^^^
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 111, in run
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 111, in run
     page.wait_for_selector("#badge-banner", timeout=5000)
   File "/tmp/venv19229/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 8169, in wait_for_selector
     self._sync(
@@ -97,7 +97,7 @@ Call log:
 FAIL: test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_lockout_api.py", line 74, in test_lockout_refunds_exact_and_writes_one_outbox_row_each
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_lockout_api.py", line 74, in test_lockout_refunds_exact_and_writes_one_outbox_row_each
     self.assertEqual(data["total_refund"], "36.00")
 AssertionError: '0.00' != '36.00'
 - 0.00
@@ -108,7 +108,7 @@ AssertionError: '0.00' != '36.00'
 FAIL: test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 158, in test_consumables_different_quantities_sync
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 158, in test_consumables_different_quantities_sync
     self.assertEqual(resp.json()["material_total"], "48.75")
 AssertionError: '0.00' != '48.75'
 - 0.00
@@ -119,7 +119,7 @@ AssertionError: '0.00' != '48.75'
 FAIL: test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 138, in test_consumables_sync_totals_in_api
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 138, in test_consumables_sync_totals_in_api
     self.assertEqual(resp.json()["material_total"], "53.75")
 AssertionError: '0.00' != '53.75'
 - 0.00
@@ -130,7 +130,7 @@ AssertionError: '0.00' != '53.75'
 FAIL: test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 82, in test_cooldown_window_rejected_409
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 82, in test_cooldown_window_rejected_409
     self.assertEqual(inside.status_code, 409, inside.content)
 AssertionError: 201 != 409 : b'{"id":6,"machine_id":7,"member_id":10,"start_ts":"2026-03-02T10:15:00+00:00","end_ts":"2026-03-02T11:15:00+00:00","blocked_until":"2026-03-02T11:15:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
@@ -138,7 +138,7 @@ AssertionError: 201 != 409 : b'{"id":6,"machine_id":7,"member_id":10,"start_ts":
 FAIL: test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":7,"machine_id":9,"member_id":14,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
@@ -146,40 +146,15 @@ AssertionError: 201 != 403 : b'{"id":7,"machine_id":9,"member_id":14,"start_ts":
 FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":8,"machine_id":15,"member_id":24,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
-======================================================================
-FAIL: test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 118, in test_sixteen_parallel_posts_yield_one_201_fifteen_409
-    self.assertEqual(errors, [])
-AssertionError: Lists differ: ["OperationalError('database is locked')",[415 chars]d')"] != []
+Ran 15 tests in 8.121s
 
-First list contains 11 additional elements.
-First extra element 0:
-"OperationalError('database is locked')"
-
-+ []
-- ["OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')",
--  "OperationalError('database is locked')"]
-
-----------------------------------------------------------------------
-Ran 15 tests in 8.235s
-
-FAILED (failures=7, errors=2)
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+FAILED (failures=6, errors=2)
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 verifier exit=1 elapsed=10s
 state=nop exit=1 elapsed=10s
-date=2026-12-28T18:06:19Z
+date=2026-12-28T18:10:15Z

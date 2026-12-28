@@ -1,4 +1,4 @@
-scan date: 2026-12-28T18:07:40Z
+scan date: 2026-12-28T18:11:36Z
 --- secret patterns (expect 0 hits) ---
 note: run_matrix.sh itself is excluded; it contains these patterns as its own grep expressions
 0 hits

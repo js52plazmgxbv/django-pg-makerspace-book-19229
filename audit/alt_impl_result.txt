@@ -1,5 +1,5 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 Found 15 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
@@ -30,7 +30,7 @@ Running migrations:
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
 test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... ok
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.LTNy6q/work/workspace/staticfiles/
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.b6i44q/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
@@ -48,10 +48,10 @@ test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_
 test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 3.129s
+Ran 15 tests in 3.164s
 
 OK
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 verifier exit=0 elapsed=4s
 state=alt_impl exit=0 elapsed=4s
-date=2026-12-28T18:06:27Z
+date=2026-12-28T18:10:23Z

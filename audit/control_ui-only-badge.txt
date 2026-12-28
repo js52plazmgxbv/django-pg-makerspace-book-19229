@@ -1,5 +1,5 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 Found 15 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
@@ -30,7 +30,7 @@ Running migrations:
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
 test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... ok
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.LTNy6q/work/workspace/staticfiles/
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.b6i44q/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
@@ -51,14 +51,14 @@ test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.te
 ERROR: test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
     self._ui(run)
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 71, in _ui
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 71, in _ui
     raise payload
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 31, in _target
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 31, in _target
     box["result"] = fn()
                     ^^^^
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_e2e_playwright.py", line 111, in run
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 111, in run
     page.wait_for_selector("#badge-banner", timeout=5000)
   File "/tmp/venv19229/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 8169, in wait_for_selector
     self._sync(
@@ -85,7 +85,7 @@ Call log:
 FAIL: test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":6,"machine_id":9,"member_id":14,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:30:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
@@ -93,15 +93,15 @@ AssertionError: 201 != 403 : b'{"id":6,"machine_id":9,"member_id":14,"start_ts":
 FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":7,"machine_id":15,"member_id":24,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:30:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
 ----------------------------------------------------------------------
-Ran 15 tests in 7.909s
+Ran 15 tests in 8.024s
 
 FAILED (failures=2, errors=1)
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 verifier exit=1 elapsed=9s
 state=control_ui-only-badge exit=1 elapsed=9s
-date=2026-12-28T18:06:41Z
+date=2026-12-28T18:10:37Z

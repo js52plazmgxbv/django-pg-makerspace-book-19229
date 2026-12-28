@@ -1,5 +1,5 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
 Found 15 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
@@ -30,7 +30,7 @@ Running migrations:
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
 test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... FAIL
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.LTNy6q/work/workspace/staticfiles/
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.b6i44q/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
@@ -51,7 +51,7 @@ test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.te
 FAIL: test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.LTNy6q/work/verifier/test_lockout_api.py", line 125, in test_lockout_atomic_rollback_on_outbox_failure
+  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_lockout_api.py", line 125, in test_lockout_atomic_rollback_on_outbox_failure
     self.assertEqual(booking.status, "active")
 AssertionError: 'cancelled' != 'active'
 - cancelled
@@ -59,10 +59,10 @@ AssertionError: 'cancelled' != 'active'
 
 
 ----------------------------------------------------------------------
-Ran 15 tests in 3.480s
+Ran 15 tests in 3.016s
 
 FAILED (failures=1)
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.LTNy6q/work/workspace/test_db.sqlite3')...
-verifier exit=1 elapsed=5s
-state=control_non-atomic-refund exit=1 elapsed=5s
-date=2026-12-28T18:06:59Z
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
+verifier exit=1 elapsed=4s
+state=control_non-atomic-refund exit=1 elapsed=4s
+date=2026-12-28T18:10:54Z

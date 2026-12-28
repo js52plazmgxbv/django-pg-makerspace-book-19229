@@ -28,7 +28,8 @@ machine catalog routes intact.
   runs the full matrix: nop fails, reference passes, alt impl
   passes, six cheating controls fail.
 - `audit/`: real executed logs from the matrix run, the SPDX
-  inventory, the compliance scan, seed hashes, and `SHA256SUMS`.
+  inventory, the compliance scan, seed hashes, `timing.txt`, and `SHA256SUMS`.
+- `DEPENDENCIES.md`: the explicit pinned external dependency list.
 - `Dockerfile` and `docker-compose.yml`: offline two-container
   Django + Postgres 16 deployment. All pinned dependencies are
   permissive (zero copyleft); see `LICENSE_AND_PROVENANCE.md`.
