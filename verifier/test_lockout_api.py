@@ -97,6 +97,39 @@ class LockoutApiTest(TestCase):
         self.assertEqual(
             {row.payload["lockout_id"] for row in refunded}, {data["id"]})
 
+    def test_lockout_atomic_rollback_on_outbox_failure(self):
+        from unittest.mock import patch
+
+        from makerspace import lockouts as lockout_service
+        from makerspace.models import Lockout
+
+        before = self.member.credits
+        calls = {"n": 0}
+        real_create = Outbox.objects.create
+
+        def flaky(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] >= 2:
+                raise RuntimeError("outbox write failed")
+            return real_create(*args, **kwargs)
+
+        with patch("makerspace.lockouts.Outbox.objects.create", side_effect=flaky):
+            with self.assertRaises(RuntimeError):
+                lockout_service.apply_lockout(
+                    self.machine, _ts(2026, 3, 4, 8), _ts(2026, 3, 4, 15),
+                    reason="Laser tube replacement", supervisor="Supervisor One",
+                )
+        self.assertEqual(calls["n"], 2)
+        for booking in self.bookings:
+            booking.refresh_from_db()
+            self.assertEqual(booking.status, "active")
+        self.survivor.refresh_from_db()
+        self.assertEqual(self.survivor.status, "active")
+        self.member.refresh_from_db()
+        self.assertEqual(self.member.credits, before)
+        self.assertEqual(Outbox.objects.filter(kind="lockout_refund").count(), 0)
+        self.assertEqual(Lockout.objects.count(), 0)
+
     def test_lockout_with_no_overlap_cancels_nothing(self):
         resp = self.client.post(
             "/api/v1/lockouts/",

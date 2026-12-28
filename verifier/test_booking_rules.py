@@ -140,6 +140,26 @@ class BookingRulesTest(TransactionTestCase):
         self.assertEqual(detail.json()["material_total"], "53.75")
         self.assertEqual(len(detail.json()["lines"]), 2)
 
+    def test_consumables_different_quantities_sync(self):
+        booked = self._book(self.good.id, self.machine.id, _ts(2026, 3, 2, 9), _ts(2026, 3, 2, 10))
+        self.assertEqual(booked.status_code, 201, booked.content)
+        booking_id = booked.json()["id"]
+        resp = self.client.post(
+            f"/api/v1/bookings/{booking_id}/consumables/",
+            {"lines": [
+                {"consumable_id": self.filament.id, "quantity": 1},
+                {"consumable_id": self.plywood.id, "quantity": 3},
+            ]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 201, resp.content)
+        # 1 x 22.50 + 3 x 8.75 = 48.75, not the 53.75 of the other test.
+        # A hardcoded total passes the first consumables test and fails this one.
+        self.assertEqual(resp.json()["material_total"], "48.75")
+        detail = self.client.get(f"/api/v1/bookings/{booking_id}/")
+        self.assertEqual(detail.json()["material_total"], "48.75")
+        self.assertEqual(len(detail.json()["lines"]), 2)
+
     def test_legacy_catalog_api_unchanged(self):
         resp = self.client.get("/api/v1/machines/")
         self.assertEqual(resp.status_code, 200)
