@@ -159,7 +159,7 @@ def probe_scratch(repo):
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         proc = subprocess.run(
             [sys.executable, "-B", str(work / "solution" / "apply_patch.py"),
-             str(work / "workspace"), str(work / "solution" / "reference.patch")],
+             str(work), str(work / "solution" / "reference.patch")],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if not check("reference patch applies in scratch copy", proc.returncode == 0,
                      proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""):

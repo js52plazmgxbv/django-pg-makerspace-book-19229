@@ -79,3 +79,12 @@ class OutboxAdmin(admin.ModelAdmin):
     list_filter = ("kind",)
     search_fields = ("member__name",)
     readonly_fields = ("created_at",)
+
+
+def registered_model_names():
+    """Sorted names of the makerspace models registered in admin."""
+    return sorted(
+        model.__name__
+        for model in admin.site._registry
+        if model._meta.app_label == "makerspace"
+    )

@@ -1,7 +1,7 @@
-diff --git a/makerspace/views.py b/makerspace/views.py
+diff --git a/workspace/makerspace/views.py b/makerspace/views.py
 index 6ff731b..15d88e8 100644
---- a/makerspace/views.py
-+++ b/makerspace/views.py
+--- a/workspace/makerspace/views.py
++++ b/workspace/makerspace/views.py
 @@ -339,7 +339,7 @@ def add_consumables_api(request, booking_id):
              line_total=line_total,
          )

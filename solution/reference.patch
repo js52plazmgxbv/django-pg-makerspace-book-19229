@@ -1,7 +1,7 @@
-diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+diff --git a/workspace/makerspace/bookings.py b/makerspace/bookings.py
 index a843d7b..d0cd578 100644
---- a/makerspace/bookings.py
-+++ b/makerspace/bookings.py
+--- a/workspace/makerspace/bookings.py
++++ b/workspace/makerspace/bookings.py
 @@ -4,7 +4,15 @@ A booking charges the member credit balance at creation time and
  records the interval the machine is spoken for. Staff read the same
  rows back through the schedule page, the agenda endpoint, and the
@@ -111,10 +111,10 @@ index a843d7b..d0cd578 100644
  
  
  def cancel_booking(booking):
-diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+diff --git a/workspace/makerspace/lockouts.py b/makerspace/lockouts.py
 index 8e09db3..3fe023d 100644
---- a/makerspace/lockouts.py
-+++ b/makerspace/lockouts.py
+--- a/workspace/makerspace/lockouts.py
++++ b/workspace/makerspace/lockouts.py
 @@ -8,7 +8,7 @@ from decimal import Decimal
  
  from django.db import transaction
@@ -177,11 +177,11 @@ index 8e09db3..3fe023d 100644
 +            )
 +            total_refund += refund
 +        return lockout, affected, total_refund
-diff --git a/makerspace/migrations/0002_booking_exclude.py b/makerspace/migrations/0002_booking_exclude.py
+diff --git a/workspace/makerspace/migrations/0002_booking_exclude.py b/makerspace/migrations/0002_booking_exclude.py
 new file mode 100644
 index 0000000..1a2be03
 --- /dev/null
-+++ b/makerspace/migrations/0002_booking_exclude.py
++++ b/workspace/makerspace/migrations/0002_booking_exclude.py
 @@ -0,0 +1,41 @@
 +"""Postgres exclusion for overlapping machine reservations.
 +
@@ -224,10 +224,10 @@ index 0000000..1a2be03
 +    operations = [
 +        migrations.RunPython(add_booking_exclusion, drop_booking_exclusion),
 +    ]
-diff --git a/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
+diff --git a/workspace/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
 index 539c3cb..85bbc36 100644
---- a/makerspace/templates/makerspace/schedule.html
-+++ b/makerspace/templates/makerspace/schedule.html
+--- a/workspace/makerspace/templates/makerspace/schedule.html
++++ b/workspace/makerspace/templates/makerspace/schedule.html
 @@ -27,6 +27,7 @@
      </label>
      <button id="book-button" type="submit">Book</button>
@@ -271,10 +271,10 @@ index 539c3cb..85bbc36 100644
        }
      });
    </script>{% endblock %}
-diff --git a/makerspace/views.py b/makerspace/views.py
+diff --git a/workspace/makerspace/views.py b/makerspace/views.py
 index 6f6118a..6ff731b 100644
---- a/makerspace/views.py
-+++ b/makerspace/views.py
+--- a/workspace/makerspace/views.py
++++ b/workspace/makerspace/views.py
 @@ -319,21 +319,28 @@ def lockout_list_api(request):
  
  @api_view(["POST"])

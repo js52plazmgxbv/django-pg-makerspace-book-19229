@@ -1,7 +1,7 @@
-diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+diff --git a/workspace/makerspace/bookings.py b/makerspace/bookings.py
 index d0cd578..ab45af7 100644
---- a/makerspace/bookings.py
-+++ b/makerspace/bookings.py
+--- a/workspace/makerspace/bookings.py
++++ b/workspace/makerspace/bookings.py
 @@ -124,7 +124,7 @@ def create_booking(member, machine, start, end):
      with _lock_for_machine(machine.id):
          with transaction.atomic():

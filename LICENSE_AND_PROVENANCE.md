@@ -45,7 +45,7 @@ of the direct runtime and test dependencies:
 | djangorestframework | 3.15.2 | BSD-3-Clause | API views |
 | whitenoise | 6.8.2 | MIT | Static files |
 | gunicorn | 23.0.0 | MIT | App server |
-| pg8000 | 1.31.8 | BSD-3-Clause | Postgres driver (pure Python) |
+| pg8000 | 1.31.2 | BSD-3-Clause | Postgres driver (pure Python) |
 | django-pg8000 | 0.0.5 | MIT | Django backend for pg8000 |
 | playwright | 1.49.1 | Apache-2.0 | Browser UI tests |
 | pytest | 8.3.4 | MIT | Test runner support |

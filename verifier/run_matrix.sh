@@ -32,7 +32,7 @@ run_state() {
     rm -rf "$TMP/work/workspace/staticfiles"
     cd "$TMP/work/workspace"
     for patch in "$@"; do
-        if ! ${PY:-python3} -B "$ROOT/solution/apply_patch.py" "$TMP/work/workspace" "$patch" >/dev/null 2>&1; then
+        if ! ${PY:-python3} -B "$ROOT/solution/apply_patch.py" "$TMP/work" "$patch" >/dev/null 2>&1; then
             echo "PATCH FAILED TO APPLY: $patch" >> "$AUDIT/${name}_result.txt"
             return 2
         fi

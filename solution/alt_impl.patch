@@ -1,7 +1,7 @@
-diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+diff --git a/workspace/makerspace/bookings.py b/makerspace/bookings.py
 index a843d7b..b0735bd 100644
---- a/makerspace/bookings.py
-+++ b/makerspace/bookings.py
+--- a/workspace/makerspace/bookings.py
++++ b/workspace/makerspace/bookings.py
 @@ -5,9 +5,12 @@ records the interval the machine is spoken for. Staff read the same
  rows back through the schedule page, the agenda endpoint, and the
  member activity report, so creation keeps its bookkeeping in this
@@ -111,10 +111,10 @@ index a843d7b..b0735bd 100644
  
  
  def cancel_booking(booking):
-diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+diff --git a/workspace/makerspace/lockouts.py b/makerspace/lockouts.py
 index 8e09db3..1fb46fb 100644
---- a/makerspace/lockouts.py
-+++ b/makerspace/lockouts.py
+--- a/workspace/makerspace/lockouts.py
++++ b/workspace/makerspace/lockouts.py
 @@ -7,8 +7,9 @@ see why the machine was unavailable."""
  from decimal import Decimal
  
@@ -186,11 +186,11 @@ index 8e09db3..1fb46fb 100644
 +            )
 +            refunded += amount
 +        return lockout, displaced, refunded
-diff --git a/makerspace/migrations/0002_booking_trigger.py b/makerspace/migrations/0002_booking_trigger.py
+diff --git a/workspace/makerspace/migrations/0002_booking_trigger.py b/makerspace/migrations/0002_booking_trigger.py
 new file mode 100644
 index 0000000..2e7f72a
 --- /dev/null
-+++ b/makerspace/migrations/0002_booking_trigger.py
++++ b/workspace/makerspace/migrations/0002_booking_trigger.py
 @@ -0,0 +1,82 @@
 +"""Insert time overlap guard for machine reservations.
 +
@@ -274,10 +274,10 @@ index 0000000..2e7f72a
 +    operations = [
 +        migrations.RunPython(install_guard, remove_guard),
 +    ]
-diff --git a/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
+diff --git a/workspace/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
 index 539c3cb..39858de 100644
---- a/makerspace/templates/makerspace/schedule.html
-+++ b/makerspace/templates/makerspace/schedule.html
+--- a/workspace/makerspace/templates/makerspace/schedule.html
++++ b/workspace/makerspace/templates/makerspace/schedule.html
 @@ -3,6 +3,7 @@
  {% block content %}
    <h1>Booking Schedule</h1>
@@ -341,10 +341,10 @@ index 539c3cb..39858de 100644
 +
 +    form.addEventListener("submit", submitBooking);
    </script>{% endblock %}
-diff --git a/makerspace/views.py b/makerspace/views.py
+diff --git a/workspace/makerspace/views.py b/makerspace/views.py
 index 6f6118a..60c5ef3 100644
---- a/makerspace/views.py
-+++ b/makerspace/views.py
+--- a/workspace/makerspace/views.py
++++ b/workspace/makerspace/views.py
 @@ -7,6 +7,7 @@ Booking and maintenance writes go through their service modules so
  the rules live next to the records they change."""
  from decimal import Decimal

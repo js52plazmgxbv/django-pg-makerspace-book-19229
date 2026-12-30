@@ -6,8 +6,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+COPY workspace/requirements.txt /app/requirements.txt
 COPY workspace/requirements.lock /app/requirements.lock
-RUN pip install --no-cache-dir -r /app/requirements.lock
+RUN pip install --no-cache-dir -r /app/requirements.lock \
+    && python -B -c "import django_pg8000, pg8000, redis; print('drivers ok', pg8000.__version__, redis.__version__)"
 
 COPY workspace/ /app/
 

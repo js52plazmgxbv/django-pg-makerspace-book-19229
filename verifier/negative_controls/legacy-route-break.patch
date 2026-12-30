@@ -1,7 +1,7 @@
-diff --git a/makerspace/views.py b/makerspace/views.py
+diff --git a/workspace/makerspace/views.py b/makerspace/views.py
 index 6ff731b..0eb1a33 100644
---- a/makerspace/views.py
-+++ b/makerspace/views.py
+--- a/workspace/makerspace/views.py
++++ b/workspace/makerspace/views.py
 @@ -84,8 +84,8 @@ def _bad_request(message):
  
  @api_view(["GET"])

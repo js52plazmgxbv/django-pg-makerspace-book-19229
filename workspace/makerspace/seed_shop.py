@@ -11,6 +11,11 @@ from decimal import Decimal, ROUND_HALF_UP
 
 SEED = 419229
 
+
+def seed_value():
+    """The deterministic seed value every catalog build uses."""
+    return SEED
+
 MACHINE_DEFS = [
     ("CNC Mill A", "cnc", 2, 30, "18.00"),
     ("CNC Mill B", "cnc", 2, 30, "18.00"),

@@ -1,7 +1,7 @@
-diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+diff --git a/workspace/makerspace/lockouts.py b/makerspace/lockouts.py
 index 3fe023d..d6c5eb0 100644
---- a/makerspace/lockouts.py
-+++ b/makerspace/lockouts.py
+--- a/workspace/makerspace/lockouts.py
++++ b/workspace/makerspace/lockouts.py
 @@ -77,25 +77,10 @@ def apply_lockout(machine, start, end, reason, supervisor):
              )
              .order_by("id")

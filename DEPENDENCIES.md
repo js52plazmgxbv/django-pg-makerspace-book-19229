@@ -16,7 +16,7 @@ service is needed. All fixtures are synthetic.
 | djangorestframework | 3.15.2 | BSD-3-Clause | API views in workspace/makerspace/views.py |
 | whitenoise | 6.8.2 | MIT | Static files in the Django container |
 | gunicorn | 23.0.0 | MIT | WSGI server in the Dockerfile |
-| pg8000 | 1.31.8 | BSD-3-Clause | Pure-Python Postgres driver used by the api and verify services |
+| pg8000 | 1.31.2 | BSD-3-Clause | Pure-Python Postgres driver used by the api and verify services |
 | django-pg8000 | 0.0.5 | MIT-0 | Django database backend for pg8000 |
 | redis | 5.2.1 | MIT | Cache client for sessions and the health probe when REDIS_URL is set |
 | postgres (container) | 16-alpine | PostgreSQL | Database service (db) in docker-compose.yml |

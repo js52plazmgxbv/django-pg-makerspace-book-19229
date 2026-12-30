@@ -33,9 +33,9 @@
   {
    "name": "pg8000",
    "role": "runtime direct, Postgres driver",
-   "source": "https://pypi.org/project/pg8000/1.31.8/",
+   "source": "https://pypi.org/project/pg8000/1.31.2/",
    "spdx": "BSD-3-Clause",
-   "version": "1.31.8"
+   "version": "1.31.2"
   },
   {
    "name": "django-pg8000",

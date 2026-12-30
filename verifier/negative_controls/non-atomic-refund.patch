@@ -1,7 +1,7 @@
-diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+diff --git a/workspace/makerspace/lockouts.py b/makerspace/lockouts.py
 index 3fe023d..b821bf8 100644
---- a/makerspace/lockouts.py
-+++ b/makerspace/lockouts.py
+--- a/workspace/makerspace/lockouts.py
++++ b/workspace/makerspace/lockouts.py
 @@ -59,7 +59,7 @@ def apply_lockout(machine, start, end, reason, supervisor):
      on the credit balance, and one notice row per cancelled session
      is written in booking order for the staff console to replay.

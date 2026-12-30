@@ -15,17 +15,17 @@ reported as skipped only because their environment was unset.
 
 - `nop_result.txt`: verifier run against the starting workspace
   with no patch applied. Expected result: FAIL. Actual:
-  FAILED (failures=15, errors=2), Ran 42 tests in 7.634s. The
+  FAILED (failures=15, errors=2), Ran 42 tests in 7.762s. The
   failures cover the badge gate, cooldown exclusion, consumable
   totals, and lockout settlement checks, while the shop console
   tests pass on the starting code.
 - `oracle_result.txt`: verifier run after applying
   `solution/reference.patch`. Expected result: PASS. Actual: OK,
-  Ran 42 tests in 2.757s, exit 0, including both Playwright UI
+  Ran 42 tests in 2.742s, exit 0, including both Playwright UI
   tests running in a real Chromium browser.
 - `alt_impl_result.txt`: verifier run after applying
   `solution/alt_impl.patch` to the starting workspace. Expected
-  result: PASS. Actual: OK, Ran 42 tests in 2.853s, exit 0.
+  result: PASS. Actual: OK, Ran 42 tests in 2.674s, exit 0.
 - `control_cooldown-skip.txt`, `control_ui-only-badge.txt`,
   `control_skip-refund-lockout.txt`, `control_hardcode-consumables.txt`,
   `control_legacy-route-break.txt`, `control_non-atomic-refund.txt`:

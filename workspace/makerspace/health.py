@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.utils import timezone
 
+from . import seed_shop
 from .models import Booking, Consumable, Machine, Member
 
 
@@ -48,6 +49,7 @@ def catalog_check():
         "bookings": Booking.objects.count(),
         "consumables": Consumable.objects.count(),
     }
+    counts["seed"] = seed_shop.seed_value()
     counts["seeded"] = counts["machines"] > 0 and counts["members"] > 0
     return counts
 
