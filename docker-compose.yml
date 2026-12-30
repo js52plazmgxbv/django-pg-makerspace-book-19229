@@ -1,10 +1,22 @@
 services:
   api:
     build: .
-    command: >
-      sh -c "python -B manage.py migrate &&
-             python -B manage.py seed_shop &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+    command:
+      - sh
+      - -c
+      - >-
+        attempt=0;
+        until python -B manage.py migrate; do
+          attempt=$$((attempt + 1));
+          if [ $$attempt -ge 15 ]; then
+            echo "migrate failed after $$attempt attempts";
+            exit 1;
+          fi;
+          echo "waiting for database, migrate attempt $$attempt";
+          sleep 2;
+        done;
+        python -B manage.py seed_shop &&
+        exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
       DB_ENGINE: postgres
@@ -23,10 +35,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=4)"]
-      interval: 15s
+      interval: 10s
       timeout: 5s
-      start_period: 25s
-      retries: 4
+      start_period: 40s
+      retries: 6
     networks:
       - backend
 

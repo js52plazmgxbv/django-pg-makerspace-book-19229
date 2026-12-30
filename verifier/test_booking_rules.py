@@ -3,13 +3,13 @@ parallel slot race, consumable totals, legacy catalog parity.
 
 These tests are behavior-only: they exercise the public API and the
 schedule page, never the internals of a particular implementation.
-Both the reference patch (btree_gist EXCLUDE) and the alt impl
-(trigger + SELECT FOR UPDATE) must pass them; the baseline workspace
-must fail them.
+Every correct implementation must pass them; the baseline
+workspace must fail them.
 """
 import threading
 from datetime import datetime, timedelta, timezone as dt_timezone
 
+from django.db import connection
 from django.test import TransactionTestCase
 from rest_framework.test import APIClient
 
@@ -109,6 +109,12 @@ class BookingRulesTest(TransactionTestCase):
                 results.append(resp.status_code)
             except Exception as exc:  # pragma: no cover - recorded, not hidden
                 errors.append(repr(exc))
+            finally:
+                # Each worker thread owns a database connection.
+                # Closing it here keeps Postgres sessions from
+                # lingering past the test and blocking test
+                # database teardown in the live stack.
+                connection.close()
 
         threads = [threading.Thread(target=worker) for _ in range(16)]
         for t in threads:

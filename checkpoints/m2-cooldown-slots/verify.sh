@@ -9,7 +9,7 @@ export PYTHONPATH="$ROOT:$ROOT/workspace${PYTHONPATH:+:$PYTHONPATH}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
 cd "$ROOT/workspace"
-python3 -B manage.py test verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409 verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201 verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409 verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval -v 1 > "$TMP/tests.txt" 2>&1
+python3 -B manage.py test --noinput verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409 verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201 verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409 verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval -v 1 > "$TMP/tests.txt" 2>&1
 STATUS=$?
 tail -n 20 "$TMP/tests.txt"
 if [ "$STATUS" -ne 0 ]; then

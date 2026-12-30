@@ -5,9 +5,45 @@ maintenance windows, and member notices are the records the shop
 runs on. Money fields carry two decimal places throughout, and
 member records use synthetic names and example.invalid addresses in
 the seeded catalog."""
+import json
 from decimal import Decimal
 
 from django.db import models
+
+
+class PayloadField(models.TextField):
+    """Notice payload stored as JSON text, read back as a dict.
+
+    The pinned pg8000 Django backend does not declare JSON field
+    support, so a native JSONField fails system checks on
+    Postgres and the api container exits during migrate. Storing
+    the same payload as JSON text keeps one schema that runs on
+    Postgres and SQLite alike, while every caller still reads
+    and writes a plain dict.
+    """
+
+    description = "JSON payload stored as text"
+
+    def from_db_value(self, value, expression, connection):
+        return self.to_python(value)
+
+    def to_python(self, value):
+        if value is None or value == "":
+            return {}
+        if isinstance(value, dict):
+            return value
+        try:
+            parsed = json.loads(value)
+        except (TypeError, ValueError):
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+
+    def get_prep_value(self, value):
+        if value is None:
+            return "{}"
+        if isinstance(value, str):
+            return value
+        return json.dumps(value, sort_keys=True)
 
 
 class MachineQuerySet(models.QuerySet):
@@ -192,7 +228,7 @@ class Outbox(models.Model):
     kind = models.CharField(max_length=40)
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
     member = models.ForeignKey(Member, on_delete=models.CASCADE)
-    payload = models.JSONField(default=dict)
+    payload = PayloadField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

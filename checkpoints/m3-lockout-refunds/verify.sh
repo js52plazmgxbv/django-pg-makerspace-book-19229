@@ -9,7 +9,7 @@ export PYTHONPATH="$ROOT:$ROOT/workspace${PYTHONPATH:+:$PYTHONPATH}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
 cd "$ROOT/workspace"
-python3 -B manage.py test verifier.test_lockout_api verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_partial_overlap_and_survivors verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_refund_uses_recorded_charge_per_booking -v 1 > "$TMP/tests.txt" 2>&1
+python3 -B manage.py test --noinput verifier.test_lockout_api verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_partial_overlap_and_survivors verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_refund_uses_recorded_charge_per_booking -v 1 > "$TMP/tests.txt" 2>&1
 STATUS=$?
 tail -n 20 "$TMP/tests.txt"
 if [ "$STATUS" -ne 0 ]; then

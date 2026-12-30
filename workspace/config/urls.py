@@ -3,9 +3,9 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from makerspace import urls as makerspace_urls
+from makerspace import urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include(makerspace_urls)),
+    path("", include(urls)),
 ]

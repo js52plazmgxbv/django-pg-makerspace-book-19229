@@ -16,8 +16,8 @@ class MakerspaceConfig(AppConfig):
         kept on the config for the health payload and the WSGI
         startup check to read back.
         """
-        from . import admin as makerspace_admin
-        from . import seed_shop
+        from makerspace import admin
+        from makerspace import seed_shop
 
-        self.admin_models = makerspace_admin.registered_model_names()
+        self.admin_models = admin.registered_model_names()
         self.seed_value = seed_shop.seed_value()

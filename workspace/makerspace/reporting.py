@@ -115,9 +115,11 @@ def lockout_report(limit=20):
         Lockout.objects.select_related("machine").order_by("-start_ts", "-id")[:limit]
     )
     for lockout in lockouts:
-        notices = Outbox.objects.filter(
-            kind="lockout_refund", payload__lockout_id=lockout.id
-        ).count()
+        notices = sum(
+            1
+            for row in Outbox.objects.filter(kind="lockout_refund")
+            if (row.payload or {}).get("lockout_id") == lockout.id
+        )
         row = lockout_row(lockout)
         row["refund_notices"] = notices
         rows.append(row)

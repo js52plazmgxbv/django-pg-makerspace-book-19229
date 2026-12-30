@@ -1,4 +1,4 @@
-matrix_wall_seconds=46
+matrix_wall_seconds=47
 matrix_states=9 verifier runs (nop, oracle, alt_impl, 6 controls) plus seed determinism, compliance scan, manifest
 oracle_verifier_wall_seconds=see verifier exit line in audit/oracle_result.txt
 oracle_test_body_seconds=see Ran line in audit/oracle_result.txt (Django test-body timer only, excludes migration and live-server startup)

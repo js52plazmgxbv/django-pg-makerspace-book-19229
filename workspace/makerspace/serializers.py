@@ -69,6 +69,8 @@ class LockoutSerializer(serializers.ModelSerializer):
 
 
 class OutboxSerializer(serializers.ModelSerializer):
+    payload = serializers.JSONField()
+
     class Meta:
         model = Outbox
         fields = ["id", "kind", "booking_id", "member_id", "payload", "created_at"]

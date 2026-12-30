@@ -88,7 +88,11 @@ def replay_order(lockout_id):
 
     Staff replay these rows when a member questions a refund, so the
     order matches the order the bookings were cancelled in."""
-    rows = Outbox.objects.filter(
-        kind="lockout_refund", payload__lockout_id=lockout_id
-    ).order_by("booking_id", "id")
-    return [notice_card(row) for row in rows]
+    rows = Outbox.objects.filter(kind="lockout_refund").order_by(
+        "booking_id", "id"
+    )
+    return [
+        notice_card(row)
+        for row in rows
+        if (row.payload or {}).get("lockout_id") == lockout_id
+    ]

@@ -98,11 +98,27 @@ def probe_db():
             one = conn.run("SELECT 1")[0][0]
             machines = conn.run("SELECT count(*) FROM makerspace_machine")[0][0]
             members = conn.run("SELECT count(*) FROM makerspace_member")[0][0]
+            conn.run("DROP TABLE IF EXISTS compose_verify_probe")
+            conn.run(
+                "CREATE TABLE compose_verify_probe "
+                "(id integer PRIMARY KEY, note text NOT NULL)"
+            )
+            conn.run(
+                "INSERT INTO compose_verify_probe (id, note) "
+                "VALUES (1, 'live-write'), (2, 'live-write')"
+            )
+            probe_rows = conn.run(
+                "SELECT count(*) FROM compose_verify_probe "
+                "WHERE note = 'live-write'"
+            )[0][0]
+            conn.run("DROP TABLE compose_verify_probe")
         finally:
             conn.close()
         check("db direct pg8000 query", one == 1, f"select1={one}")
         check("db seeded catalog rows", machines == 16 and members == 50,
               f"machines={machines} members={members}")
+        check("db live table write and read back", probe_rows == 2,
+              f"probe_rows={probe_rows}")
     except Exception as exc:
         check("db direct pg8000 query", False, repr(exc))
 
@@ -118,9 +134,14 @@ def probe_cache():
         pong = client.ping()
         client.set("compose-verify:probe", "ok", ex=30)
         value = client.get("compose-verify:probe")
-        client.delete("compose-verify:probe")
+        counter = client.incr("compose-verify:counter")
+        counter = client.incr("compose-verify:counter")
+        stored = client.get("compose-verify:counter")
+        client.delete("compose-verify:probe", "compose-verify:counter")
         check("cache redis ping and round trip", bool(pong) and value == b"ok",
               f"ping={pong} value={value!r}")
+        check("cache redis write commands", counter == 2 and stored == b"2",
+              f"counter={counter} stored={stored!r}")
     except Exception as exc:
         check("cache redis ping and round trip", False, repr(exc))
 
@@ -130,7 +151,7 @@ def run_tests(work_root, labels):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONPATH"] = os.pathsep.join([str(work_root), str(work_root / "workspace")])
     proc = subprocess.run(
-        [sys.executable, "-B", "manage.py", "test", *labels, "-v", "1"],
+        [sys.executable, "-B", "manage.py", "test", "--noinput", *labels, "-v", "1"],
         cwd=work_root / "workspace", env=env,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     tail = "\n".join(proc.stdout.strip().splitlines()[-6:])

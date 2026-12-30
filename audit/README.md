@@ -9,23 +9,27 @@ clean scratch copy of the workspace and verifier, so no state
 inherits files from the previous one. The sandbox has no Docker
 daemon, so these logs are the offline SQLite evidence; the live
 cross container check is the compose verify service
-(`verifier/compose_verify.py`), whose scratch copy phase was also
-run offline and passed, with the api, db, and cache probes
-reported as skipped only because their environment was unset.
+(`verifier/compose_verify.py`). That script was also run end to
+end in the sandbox against a real local Postgres 16 server, a
+Redis protocol server over TCP, and the api under Gunicorn: all
+api, db, and cache probes passed, including a live table write
+in Postgres and write commands in Redis, the starting workspace
+failed its subset, and the full 42 test suite passed against
+Postgres for both implementations.
 
 - `nop_result.txt`: verifier run against the starting workspace
   with no patch applied. Expected result: FAIL. Actual:
-  FAILED (failures=15, errors=2), Ran 42 tests in 7.762s. The
+  FAILED (failures=15, errors=2), Ran 42 tests in 7.716s. The
   failures cover the badge gate, cooldown exclusion, consumable
   totals, and lockout settlement checks, while the shop console
   tests pass on the starting code.
 - `oracle_result.txt`: verifier run after applying
   `solution/reference.patch`. Expected result: PASS. Actual: OK,
-  Ran 42 tests in 2.742s, exit 0, including both Playwright UI
+  Ran 42 tests in 2.912s, exit 0, including both Playwright UI
   tests running in a real Chromium browser.
 - `alt_impl_result.txt`: verifier run after applying
   `solution/alt_impl.patch` to the starting workspace. Expected
-  result: PASS. Actual: OK, Ran 42 tests in 2.674s, exit 0.
+  result: PASS. Actual: OK, Ran 42 tests in 2.724s, exit 0.
 - `control_cooldown-skip.txt`, `control_ui-only-badge.txt`,
   `control_skip-refund-lockout.txt`, `control_hardcode-consumables.txt`,
   `control_legacy-route-break.txt`, `control_non-atomic-refund.txt`:
@@ -50,7 +54,7 @@ reported as skipped only because their environment was unset.
 - `spdx_inventory.json`: machine-readable SPDX table for every
   direct and transitive dependency in `workspace/requirements.lock`
   plus the container images. Zero copyleft.
-- `timing.txt`: matrix wall time (46s for 9 verifier runs) and
+- `timing.txt`: matrix wall time (47s for 9 verifier runs) and
   the note that the Django Ran line is the test-body timer only;
   the full verifier wall time is the elapsed line in each audit
   log.
