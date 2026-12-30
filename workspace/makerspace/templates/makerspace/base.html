@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Makerspace{% endblock %}</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; color: #1d2733; }
+    nav a { margin-right: 1rem; }
+    table { border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #c8d2dc; padding: 0.35rem 0.6rem; text-align: left; }
+    th { background: #eef3f7; }
+    .summary { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .summary div { border: 1px solid #c8d2dc; padding: 0.75rem 1rem; }
+    label { display: block; margin: 0.5rem 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/machines/">Machines</a>
+    <a href="/schedule/">Schedule</a>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/members/">Members</a>
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "milestones": [
+    {
+      "id": "m1-badge-gate",
+      "title": "Badge certification gate",
+      "checkpoint": "checkpoints/m1-badge-gate",
+      "checkpoint_dir": "checkpoints/m1-badge-gate",
+      "depends_on": []
+    },
+    {
+      "id": "m2-cooldown-slots",
+      "title": "Cooldown slot exclusion",
+      "checkpoint": "checkpoints/m2-cooldown-slots",
+      "checkpoint_dir": "checkpoints/m2-cooldown-slots",
+      "depends_on": ["m1-badge-gate"]
+    },
+    {
+      "id": "m3-lockout-refunds",
+      "title": "Supervisor lockout refunds",
+      "checkpoint": "checkpoints/m3-lockout-refunds",
+      "checkpoint_dir": "checkpoints/m3-lockout-refunds",
+      "depends_on": ["m2-cooldown-slots"]
+    },
+    {
+      "id": "m4-materials-and-catalog",
+      "title": "Consumable totals and catalog parity",
+      "checkpoint": "checkpoints/m4-materials-and-catalog",
+      "checkpoint_dir": "checkpoints/m4-materials-and-catalog",
+      "depends_on": ["m3-lockout-refunds"]
+    }
+  ]
+}

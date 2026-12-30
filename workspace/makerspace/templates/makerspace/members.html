@@ -1,0 +1,30 @@
+{% extends "makerspace/base.html" %}
+{% block title %}Makerspace Members{% endblock %}
+{% block content %}
+  <h1>Member Directory</h1>
+  <section class="summary">
+    <div><strong>{{ summary.members }}</strong> members</div>
+    <div><strong>{{ summary.tier2_trained }}</strong> Tier-2 trained</div>
+    <div><strong>{{ summary.total_credits }}</strong> credits on account</div>
+  </section>
+  <form method="get">
+    <label>Search <input type="search" name="q" value="{{ request.GET.q }}"></label>
+    <button type="submit">Search</button>
+  </form>
+  <table id="member-table">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Credits</th><th>Band</th><th>Highest badge tier</th></tr>
+    </thead>
+    <tbody>
+      {% for member in members %}
+      <tr>
+        <td>{{ member.id }}</td>
+        <td>{{ member.name }}</td>
+        <td>{{ member.email }}</td>
+        <td>{{ member.credits }}</td>
+        <td>{{ member.credit_band }}</td>
+        <td>{{ member.highest_current_tier }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>{% endblock %}

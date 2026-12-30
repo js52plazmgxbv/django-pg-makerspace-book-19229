@@ -1,9 +1,14 @@
-scan date: 2026-12-28T18:11:36Z
+scan date: 2026-12-30T17:20:54Z
 --- secret patterns (expect 0 hits) ---
-note: run_matrix.sh itself is excluded; it contains these patterns as its own grep expressions
 0 hits
 --- real email / personal data (expect only example.invalid fixtures) ---
 0 real addresses
 --- copyleft license mentions in shipped deps (expect none) ---
+0 hits
+--- banned punctuation (expect 0 hits) ---
+0 hits
+--- fake trial artifacts (expect none) ---
+0 hits
+--- duplicate non-empty files (expect none) ---
 0 hits
 scan complete

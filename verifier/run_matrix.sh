@@ -4,13 +4,14 @@
 # requires and writes real executed logs to audit/:
 #   nop        baseline workspace, no patch            -> must FAIL
 #   oracle     baseline + solution/reference.patch    -> must PASS
-#   alt_impl   baseline + solution/alt_impl patch     -> must PASS
+#   alt_impl   baseline + solution/alt_impl.patch     -> must PASS
 #   controls   oracle + each negative-control patch   -> must FAIL
 # Also writes audit/repro_hashes.txt (seed determinism) and
 # audit/compliance_scan.txt (secret/PII scan).
 # Usage: verifier/run_matrix.sh [repo-root]
 # Exits 0 only when the whole matrix matches the expected pattern.
 set -u
+export PYTHONDONTWRITEBYTECODE=1
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 AUDIT="$ROOT/audit"
@@ -26,13 +27,15 @@ run_state() {
     rm -rf "$TMP/work"
     mkdir -p "$TMP/work"
     cp -r "$ROOT/workspace" "$ROOT/verifier" "$TMP/work/"
+    find "$TMP/work" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+    rm -f "$TMP/work/workspace/db.sqlite3" "$TMP/work/workspace/test_db.sqlite3"
+    rm -rf "$TMP/work/workspace/staticfiles"
     cd "$TMP/work/workspace"
     for patch in "$@"; do
-        if ! patch -p1 --dry-run < "$patch" >/dev/null 2>&1; then
+        if ! ${PY:-python3} -B "$ROOT/solution/apply_patch.py" "$TMP/work/workspace" "$patch" >/dev/null 2>&1; then
             echo "PATCH FAILED TO APPLY: $patch" >> "$AUDIT/${name}_result.txt"
             return 2
         fi
-        patch -p1 < "$patch" >/dev/null
     done
     local start end
     start=$(date +%s)
@@ -63,7 +66,7 @@ echo "oracle exit=$oracle_status (expected 0)"
 if [ "$oracle_status" -ne 0 ]; then echo "MATRIX FAIL: oracle failed"; fail=1; fi
 
 # 3. alt_impl: second valid implementation must pass.
-run_state alt_impl "$ROOT/solution/alt_impl/alt_impl.patch"
+run_state alt_impl "$ROOT/solution/alt_impl.patch"
 alt_status=$?
 echo "alt_impl exit=$alt_status (expected 0)"
 if [ "$alt_status" -ne 0 ]; then echo "MATRIX FAIL: alt_impl failed"; fail=1; fi
@@ -92,7 +95,7 @@ done
 # every FK to a natural key (machine name, member email) and sorts
 # the rows. Every seeded business field must match exactly.
 canonical_dump() {
-    ${PY:-python3} -c "
+    ${PY:-python3} -B -c "
 import os, django, json
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
@@ -112,15 +115,19 @@ rows.sort()
 print(json.dumps(rows))
 "
 }
-cd "$ROOT/workspace"
-rm -f db.sqlite3
-${PY:-python3} manage.py migrate --run-syncdb >/dev/null 2>&1
-${PY:-python3} manage.py seed_shop >/dev/null
+rm -rf "$TMP/seedwork"
+mkdir -p "$TMP/seedwork"
+cp -r "$ROOT/workspace" "$TMP/seedwork/"
+find "$TMP/seedwork" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+cd "$TMP/seedwork/workspace"
+rm -f db.sqlite3 test_db.sqlite3
+${PY:-python3} -B manage.py migrate --run-syncdb >/dev/null 2>&1
+${PY:-python3} -B manage.py seed_shop >/dev/null
 canonical_dump > "$TMP/dump1.json"
-${PY:-python3} manage.py seed_shop >/dev/null
+${PY:-python3} -B manage.py seed_shop >/dev/null
 canonical_dump > "$TMP/dump2.json"
-h1=$(sha256sum "$TMP/dump1.json" | cut -d' ' -f1)
-h2=$(sha256sum "$TMP/dump2.json" | cut -d' ' -f1)
+h1=$(${PY:-python3} -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump1.json")
+h2=$(${PY:-python3} -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump2.json")
 {
     echo "seed=419229"
     echo "dump1_sha256=$h1"
@@ -130,42 +137,91 @@ h2=$(sha256sum "$TMP/dump2.json" | cut -d' ' -f1)
 } > "$AUDIT/repro_hashes.txt"
 echo "seed determinism: $h1 == $h2"
 
-# 6. Compliance scan: no secrets, no real PII, no copyleft text.
-# Written to a temp file first so grep never reads its own output.
-SCAN_TMP="$TMP/compliance_scan.txt"
-{
-    echo "scan date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "--- secret patterns (expect 0 hits) ---"
-    echo "note: run_matrix.sh itself is excluded; it contains these patterns as its own grep expressions"
-    grep -rInE "cph_[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|github_pat_|-----BEGIN (OPENSSH|RSA|EC|PRIVATE) KEY-----|sk-live|sk-proj" \
-        "$ROOT" --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=.venv --exclude=compliance_scan.txt --exclude=SHA256SUMS --exclude=run_matrix.sh || echo "0 hits"
-    echo "--- real email / personal data (expect only example.invalid fixtures) ---"
-    grep -rInE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" \
-        "$ROOT" --exclude-dir=.git --exclude-dir=__pycache__ --exclude=compliance_scan.txt --exclude=SHA256SUMS | grep -v "example.invalid" | grep -v "users.noreply.github.com" || echo "0 real addresses"
-    echo "--- copyleft license mentions in shipped deps (expect none) ---"
-    grep -rInE "GPL|AGPL|LGPL|MPL" "$ROOT/workspace/requirements.txt" "$ROOT/audit/spdx_inventory.json" || echo "0 hits"
-    echo "scan complete"
-} > "$SCAN_TMP"
-cp "$SCAN_TMP" "$AUDIT/compliance_scan.txt"
+# 6. Compliance scan: no secrets, no real PII, no copyleft text,
+# no banned punctuation, no fake trial artifacts, no duplicates.
+# The scan script is read only and writes its report into the
+# audit directory through --out-dir; checkpoint runs point the
+# same script at a temporary directory instead.
+${PY:-python3} -B "$ROOT/verifier/compliance_scan.py" --root "$ROOT" --out-dir "$AUDIT" > "$TMP/compliance_stdout.txt" 2>&1
+scan_status=$?
+cat "$TMP/compliance_stdout.txt"
+if [ "$scan_status" -ne 0 ]; then echo "MATRIX FAIL: compliance scan"; fail=1; fi
+
+
+# Checksum manifest through hashlib, so the matrix needs no
+# external sha256sum binary. Paths match the historical format:
+# "./relative/path" lines sorted by path.
+write_manifest() {
+    ${PY:-python3} -B - "$ROOT" <<'PYEOF'
+import hashlib
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+skip_dirs = {".git", "__pycache__", ".venv", "staticfiles"}
+skip_files = {"db.sqlite3", "test_db.sqlite3"}
+lines = []
+for path in sorted(root.rglob("*")):
+    if not path.is_file():
+        continue
+    rel = path.relative_to(root)
+    if any(part in skip_dirs for part in rel.parts):
+        continue
+    if path.name in skip_files:
+        continue
+    if rel.as_posix() == "audit/SHA256SUMS":
+        continue
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    lines.append(f"{digest}  ./{rel.as_posix()}")
+(root / "audit" / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"manifest entries={len(lines)}")
+PYEOF
+}
+
+check_manifest() {
+    ${PY:-python3} -B - "$ROOT" <<'PYEOF'
+import hashlib
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+bad = 0
+for line in (root / "audit" / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+    digest, rel = line.split("  ", 1)
+    path = root / rel[2:]
+    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        print("MISMATCH " + rel)
+        bad += 1
+print("manifest check mismatches=" + str(bad))
+raise SystemExit(1 if bad else 0)
+PYEOF
+}
 
 # 7. SHA256SUMS over the repo (excluding .git and the sums file itself).
 cd "$ROOT"
-find . -type f -not -path "./.git/*" -not -path "./audit/SHA256SUMS" -not -name "db.sqlite3" -not -name "test_db.sqlite3" -not -path "*__pycache__*" -not -path "./.venv/*" | sort | xargs sha256sum > "$AUDIT/SHA256SUMS"
-sha256sum -c audit/SHA256SUMS > "$TMP/sha_check.txt" 2>&1
+write_manifest > "$TMP/manifest_write.txt" 2>&1
+check_manifest > "$TMP/sha_check.txt" 2>&1
 sha_status=$?
-echo "sha256sum -c exit=$sha_status"
+echo "manifest check exit=$sha_status"
 if [ "$sha_status" -ne 0 ]; then echo "MATRIX FAIL: sha256sum check"; fail=1; fi
 
 MATRIX_END=$(date +%s)
 {
     echo "matrix_wall_seconds=$((MATRIX_END - MATRIX_START))"
-    echo "matrix_states=9 verifier runs (nop, oracle, alt_impl, 6 controls) plus seed determinism, compliance scan, sha256sum"
-    echo "oracle_verifier_wall_seconds=4 to 5 (verifier exit line in audit/oracle_result.txt)"
+    echo "matrix_states=9 verifier runs (nop, oracle, alt_impl, 6 controls) plus seed determinism, compliance scan, manifest"
+    echo "oracle_verifier_wall_seconds=see verifier exit line in audit/oracle_result.txt"
     echo "oracle_test_body_seconds=see Ran line in audit/oracle_result.txt (Django test-body timer only, excludes migration and live-server startup)"
     echo "timing_note=Django Ran time is the test-body timer only. The full verifier wall time is the elapsed line in each audit log, and the full matrix wall time is the matrix_wall_seconds line above."
 } > "$AUDIT/timing.txt"
+# Regenerate the manifest last so timing.txt is covered as written.
+cd "$ROOT"
+write_manifest > "$TMP/manifest_write_final.txt" 2>&1
+check_manifest > "$TMP/sha_check_final.txt" 2>&1
+sha_final_status=$?
+echo "final manifest check exit=$sha_final_status"
+if [ "$sha_final_status" -ne 0 ]; then echo "MATRIX FAIL: final sha256sum check"; fail=1; fi
 if [ "$fail" -eq 0 ]; then
-    echo "MATRIX OK: nop failed, oracle passed, alt_impl passed, 6 controls failed, seed deterministic, sha256sum ok"
+    echo "MATRIX OK: nop failed, oracle passed, alt_impl passed, 6 controls failed, seed deterministic, manifest ok"
 else
     echo "MATRIX FAILED"
 fi

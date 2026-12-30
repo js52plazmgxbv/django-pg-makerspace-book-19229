@@ -1,10 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Makerspace Schedule</title>
-</head>
-<body>
+{% extends "makerspace/base.html" %}
+{% block title %}Makerspace Schedule{% endblock %}
+{% block content %}
   <h1>Booking Schedule</h1>
 
   <h2>Book a machine</h2>
@@ -33,6 +29,15 @@
   </form>
   <div id="result" role="status"></div>
 
+  <h2>Coming up</h2>
+  <ul id="upcoming-list">
+    {% for session in upcoming %}
+    <li>{{ session.machine }} booked by {{ session.member }} at {{ session.start_ts }}</li>
+    {% empty %}
+    <li>No upcoming sessions on the calendar.</li>
+    {% endfor %}
+  </ul>
+
   <h2>Active bookings</h2>
   <table id="booking-table">
     <thead>
@@ -53,9 +58,8 @@
   </table>
 
   <script>
-    // Baseline UI: on success it shows the booking id. On an error
-    // it shows nothing at all, so a badge rejection is invisible to
-    // the user. The reference patch adds the error banner below.
+    // The booking form posts to the bookings endpoint and reports
+    // the new booking id in the result line on success.
     document.getElementById("booking-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const result = document.getElementById("result");
@@ -75,6 +79,4 @@
         result.textContent = "Booked: booking " + data.id;
       }
     });
-  </script>
-</body>
-</html>
+  </script>{% endblock %}

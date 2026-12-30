@@ -1,1 +1,183 @@
-{"copyleft_count":0,"copyleft_licenses":[],"dependencies":[{"name":"Django","role":"runtime","source":"https://pypi.org/project/Django/5.1.4/","spdx":"BSD-3-Clause","version":"5.1.4"},{"name":"djangorestframework","role":"runtime","source":"https://pypi.org/project/djangorestframework/3.15.2/","spdx":"BSD-3-Clause","version":"3.15.2"},{"name":"whitenoise","role":"runtime","source":"https://pypi.org/project/whitenoise/6.8.2/","spdx":"MIT","version":"6.8.2"},{"name":"gunicorn","role":"runtime","source":"https://pypi.org/project/gunicorn/23.0.0/","spdx":"MIT","version":"23.0.0"},{"name":"pg8000","note":"Pure-Python Postgres driver, chosen so the stack stays copyleft-free","role":"runtime","source":"https://pypi.org/project/pg8000/1.31.8/","spdx":"BSD-3-Clause","version":"1.31.8"},{"name":"django-pg8000","note":"Django database backend for pg8000","role":"runtime","source":"https://pypi.org/project/django-pg8000/0.0.5/","spdx":"MIT","version":"0.0.5"},{"name":"playwright","role":"test","source":"https://pypi.org/project/playwright/1.49.1/","spdx":"Apache-2.0","version":"1.49.1"},{"name":"pytest","role":"test","source":"https://pypi.org/project/pytest/8.3.4/","spdx":"MIT","version":"8.3.4"},{"name":"postgres","note":"Container image used by docker-compose.yml only","role":"runtime","source":"https://hub.docker.com/_/postgres","spdx":"PostgreSQL","version":"16-alpine"},{"name":"python","note":"Container base image used by Dockerfile only","role":"runtime","source":"https://hub.docker.com/_/python","spdx":"PSF-2.0","version":"3.12-slim"}],"generated":"2026-12-28","tool":"manual SPDX inventory of workspace/requirements.txt and docker-compose.yml"}
+{
+ "copyleft_count": 0,
+ "copyleft_licenses": [],
+ "dependencies": [
+  {
+   "name": "Django",
+   "role": "runtime direct",
+   "source": "https://pypi.org/project/Django/5.1.4/",
+   "spdx": "BSD-3-Clause",
+   "version": "5.1.4"
+  },
+  {
+   "name": "djangorestframework",
+   "role": "runtime direct",
+   "source": "https://pypi.org/project/djangorestframework/3.15.2/",
+   "spdx": "BSD-3-Clause",
+   "version": "3.15.2"
+  },
+  {
+   "name": "whitenoise",
+   "role": "runtime direct",
+   "source": "https://pypi.org/project/whitenoise/6.8.2/",
+   "spdx": "MIT",
+   "version": "6.8.2"
+  },
+  {
+   "name": "gunicorn",
+   "role": "runtime direct",
+   "source": "https://pypi.org/project/gunicorn/23.0.0/",
+   "spdx": "MIT",
+   "version": "23.0.0"
+  },
+  {
+   "name": "pg8000",
+   "role": "runtime direct, Postgres driver",
+   "source": "https://pypi.org/project/pg8000/1.31.8/",
+   "spdx": "BSD-3-Clause",
+   "version": "1.31.8"
+  },
+  {
+   "name": "django-pg8000",
+   "role": "runtime direct, Django backend for pg8000",
+   "source": "https://pypi.org/project/django-pg8000/0.0.5/",
+   "spdx": "MIT-0",
+   "version": "0.0.5"
+  },
+  {
+   "name": "redis",
+   "role": "runtime direct, cache client",
+   "source": "https://pypi.org/project/redis/5.2.1/",
+   "spdx": "MIT",
+   "version": "5.2.1"
+  },
+  {
+   "name": "playwright",
+   "role": "test direct",
+   "source": "https://pypi.org/project/playwright/1.49.1/",
+   "spdx": "Apache-2.0",
+   "version": "1.49.1"
+  },
+  {
+   "name": "pytest",
+   "role": "test direct",
+   "source": "https://pypi.org/project/pytest/8.3.4/",
+   "spdx": "MIT",
+   "version": "8.3.4"
+  },
+  {
+   "name": "asgiref",
+   "role": "transitive via Django",
+   "source": "https://pypi.org/project/asgiref/3.14.0/",
+   "spdx": "BSD-3-Clause",
+   "version": "3.14.0"
+  },
+  {
+   "name": "sqlparse",
+   "role": "transitive via Django",
+   "source": "https://pypi.org/project/sqlparse/0.6.1/",
+   "spdx": "BSD-3-Clause",
+   "version": "0.6.1"
+  },
+  {
+   "name": "tzdata",
+   "role": "transitive via Django",
+   "source": "https://pypi.org/project/tzdata/2026.6/",
+   "spdx": "Apache-2.0",
+   "version": "2026.6"
+  },
+  {
+   "name": "asn1crypto",
+   "role": "transitive via scramp",
+   "source": "https://pypi.org/project/asn1crypto/1.5.1/",
+   "spdx": "MIT",
+   "version": "1.5.1"
+  },
+  {
+   "name": "scramp",
+   "role": "transitive via pg8000",
+   "source": "https://pypi.org/project/scramp/1.5.0/",
+   "spdx": "MIT-0",
+   "version": "1.5.0"
+  },
+  {
+   "name": "python-dateutil",
+   "role": "transitive via pg8000",
+   "source": "https://pypi.org/project/python-dateutil/4.0.0/",
+   "spdx": "BSD-3-Clause",
+   "version": "4.0.0"
+  },
+  {
+   "name": "pytz",
+   "role": "transitive via python-dateutil",
+   "source": "https://pypi.org/project/pytz/2026.6/",
+   "spdx": "MIT",
+   "version": "2026.6"
+  },
+  {
+   "name": "typing_extensions",
+   "role": "transitive via asgiref",
+   "source": "https://pypi.org/project/typing_extensions/4.16.0/",
+   "spdx": "PSF-2.0",
+   "version": "4.16.0"
+  },
+  {
+   "name": "packaging",
+   "role": "transitive via gunicorn and pytest",
+   "source": "https://pypi.org/project/packaging/26.4/",
+   "spdx": "Apache-2.0 OR BSD-2-Clause",
+   "version": "26.4"
+  },
+  {
+   "name": "greenlet",
+   "role": "transitive via playwright",
+   "source": "https://pypi.org/project/greenlet/3.1.1/",
+   "spdx": "MIT",
+   "version": "3.1.1"
+  },
+  {
+   "name": "pyee",
+   "role": "transitive via playwright",
+   "source": "https://pypi.org/project/pyee/12.0.0/",
+   "spdx": "MIT",
+   "version": "12.0.0"
+  },
+  {
+   "name": "iniconfig",
+   "role": "transitive via pytest",
+   "source": "https://pypi.org/project/iniconfig/2.3.1/",
+   "spdx": "MIT",
+   "version": "2.3.1"
+  },
+  {
+   "name": "pluggy",
+   "role": "transitive via pytest",
+   "source": "https://pypi.org/project/pluggy/1.7.0/",
+   "spdx": "MIT",
+   "version": "1.7.0"
+  },
+  {
+   "name": "postgres",
+   "role": "container image, db service",
+   "source": "https://hub.docker.com/_/postgres",
+   "spdx": "PostgreSQL",
+   "version": "16-alpine"
+  },
+  {
+   "name": "redis-container",
+   "role": "container image, cache service",
+   "source": "https://hub.docker.com/_/redis",
+   "spdx": "BSD-3-Clause",
+   "version": "7-alpine"
+  },
+  {
+   "name": "python",
+   "role": "container base image, api and verify services",
+   "source": "https://hub.docker.com/_/python",
+   "spdx": "PSF-2.0",
+   "version": "3.12-slim"
+  }
+ ],
+ "generated": "2026-12-30",
+ "tool": "manual SPDX inventory of workspace/requirements.lock and docker-compose.yml, cross checked against installed package metadata"
+}

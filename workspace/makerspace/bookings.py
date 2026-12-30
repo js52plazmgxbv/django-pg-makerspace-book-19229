@@ -1,22 +1,18 @@
-"""Booking service: baseline version.
+"""Booking service for machine sessions.
 
-Baseline behaviour (the bug the task asks the solver to fix):
-  * No badge-certification check at all: any member can book a
-    Tier-2 machine, even with a missing or expired badge.
-  * Overlap is checked against [start_ts, end_ts) only, so a booking
-    that starts inside the machine cooldown window is accepted.
-  * blocked_until is stored as end_ts, i.e. the cooldown is ignored.
-
-The reference implementation keeps this module's public surface
-(create_booking, BadgeRequiredError, SlotConflictError) and adds the
-badge gate plus the cooldown-aware exclusion.
-"""
+A booking charges the member credit balance at creation time and
+records the interval the machine is spoken for. Staff read the same
+rows back through the schedule page, the agenda endpoint, and the
+member activity report, so creation keeps its bookkeeping in this
+one module."""
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
 from django.utils import timezone
 
 from .models import Badge, Booking, Machine
+from .money import format_money, session_charge
+from .presenters import booking_row_with_names
 
 
 class BadgeRequiredError(Exception):
@@ -30,10 +26,31 @@ class SlotConflictError(Exception):
 def _charge(machine, start, end):
     seconds = Decimal(str((end - start).total_seconds()))
     hours = seconds / Decimal("3600")
-    return (hours * machine.hourly_rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return (hours * machine.hourly_rate).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+
+def quote_booking(machine, start, end):
+    """Price a session without recording it, for the booking form."""
+    if end <= start:
+        raise ValueError("end_ts must be after start_ts")
+    minutes = int((end - start).total_seconds() // 60)
+    return {
+        "machine_id": machine.id,
+        "machine": machine.name,
+        "start_ts": start.isoformat(),
+        "end_ts": end.isoformat(),
+        "minutes": minutes,
+        "hourly_rate": format_money(machine.hourly_rate),
+        "credits_charged": format_money(
+            session_charge(machine.hourly_rate, start, end)
+        ),
+    }
 
 
 def has_valid_badge(member, required_tier, now=None):
+    """Whether the member holds a current badge at the required tier."""
     now = now or timezone.now()
     return Badge.objects.filter(
         member=member,
@@ -44,8 +61,32 @@ def has_valid_badge(member, required_tier, now=None):
     ).exists()
 
 
+def member_bookings(member, status=None, limit=50):
+    """Recent bookings for one member, newest session first."""
+    rows = (
+        Booking.objects.filter(member=member)
+        .select_related("machine")
+        .order_by("-start_ts", "-id")
+    )
+    if status:
+        rows = rows.filter(status=status)
+    return [booking_row_with_names(booking) for booking in rows[:limit]]
+
+
+def machine_bookings(machine, status="active", limit=50):
+    """Sessions recorded against one machine, soonest first."""
+    rows = (
+        Booking.objects.filter(machine=machine)
+        .select_related("member")
+        .order_by("start_ts", "id")
+    )
+    if status:
+        rows = rows.filter(status=status)
+    return [booking_row_with_names(booking) for booking in rows[:limit]]
+
+
 def create_booking(member, machine, start, end):
-    """Create a booking. Baseline: naive overlap check, no badge gate."""
+    """Record a booking and charge the member credit balance."""
     if end <= start:
         raise ValueError("end_ts must be after start_ts")
     with transaction.atomic():
@@ -71,3 +112,12 @@ def create_booking(member, machine, start, end):
         )
         member.save(update_fields=["credits"])
         return booking
+
+
+def cancel_booking(booking):
+    """Mark one booking cancelled and return its recorded charge."""
+    if booking.status == "cancelled":
+        return booking.credits_charged
+    booking.status = "cancelled"
+    booking.save(update_fields=["status"])
+    return booking.credits_charged

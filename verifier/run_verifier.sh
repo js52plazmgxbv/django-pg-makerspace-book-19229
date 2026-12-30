@@ -9,15 +9,18 @@
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$ROOT:$ROOT/workspace${PYTHONPATH:+:$PYTHONPATH}"
 cd "$ROOT/workspace"
 
 START=$(date +%s)
 PY="${PYTHON:-${PY:-$(command -v python || command -v python3)}}"
-"$PY" manage.py test \
+"$PY" -B manage.py test \
     verifier.test_booking_rules \
     verifier.test_lockout_api \
     verifier.test_e2e_playwright \
+    verifier.test_shop_console \
+    verifier.test_expanded_rules \
     -v 2
 STATUS=$?
 END=$(date +%s)

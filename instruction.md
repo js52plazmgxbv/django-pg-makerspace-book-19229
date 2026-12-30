@@ -5,9 +5,10 @@
 A university makerspace runs a small Django 5.1 + Postgres 16 catalog:
 16 machines (CNC mills, laser cutters, 3D printers, saws, lathes,
 welders), 50 members, and 120 seeded bookings. The shop has grown
-past its first version and four things are now broken or missing.
-Your job is to finish them inside `workspace/` while keeping the
-existing catalog working exactly as it does today.
+past its first version, and four areas of the booking workflow
+need to be completed. Your job is to finish them inside
+`workspace/` while keeping the existing catalog working exactly
+as it does today.
 
 Seed the shop any time with:
 
@@ -44,11 +45,8 @@ fine.
 The race matters as much as the rule: 16 parallel POSTs for the same
 slot must produce exactly one 201 and fifteen 409s, with exactly one
 active booking in the database afterwards. Enforce it in the
-database, not only in the view. The reference implementation uses a
-Postgres `btree_gist` EXCLUDE constraint
-(`migration 0002_booking_exclude.py`); an equally valid second
-implementation uses a trigger plus `SELECT FOR UPDATE`
-(`solution/alt_impl/`).
+database, not only in the view, so the guarantee holds across
+workers and containers.
 
 ### 3. Supervisor maintenance lockout
 
@@ -80,40 +78,71 @@ exactly as they are:
 - `GET /api/v1/machines/` returns the 16 machines as JSON, HTTP 200.
 - `GET /machines/` renders the HTML catalog, HTTP 200.
 
+## Runtime stack
+
+The same code runs in two shapes, selected by environment:
+
+- Offline sandbox: SQLite, local memory cache, no Docker needed.
+  This is how the evidence logs in `audit/` were produced.
+- Compose stack: the `api` service (Django under Gunicorn) talks
+  to the `db` service (Postgres 16) through the pinned `pg8000`
+  driver and its `django-pg8000` backend, and to the `cache`
+  service (Redis 7) through the pinned `redis` client. Sessions
+  live in the cache backend, and the health endpoint probes both
+  the database and the cache. All four services sit on an internal
+  backend network. The `verify` service mounts this repository
+  read only and runs `verifier/compose_verify.py`, which probes
+  api, db, and cache across containers and then runs the behavior
+  suite in a scratch copy against the real Postgres service.
+
+Every direct and transitive Python dependency is pinned in
+`workspace/requirements.lock`, which is what the `Dockerfile`
+installs. The image contains only `workspace/`; tests, verifier,
+solution, checkpoints, milestones, and audit material are excluded
+by `.dockerignore` and are never packaged into the image.
+
 ## How to run things
 
 ```bash
 # offline sandbox run (SQLite; no Docker needed)
 python -m venv .venv && . .venv/bin/activate
-pip install -r workspace/requirements.txt
+pip install -r workspace/requirements.lock
 cd workspace
 python manage.py migrate
 python manage.py seed_shop
 python manage.py runserver
 
-# containerized run (Postgres 16; needs Docker)
+# containerized run (api, db, cache, verify; needs Docker)
 docker compose up --build
+
+# live cross container verification only (needs Docker)
+docker compose up --build verify
 
 # verifier (behavior-only: API + Django test client + Playwright)
 bash verifier/run_verifier.sh
 
 # full matrix: nop fails, reference passes, alt impl passes,
-# six cheating controls fail, seed hash and sha256sum checked
+# six negative controls fail, seed hash and manifest checked
 bash verifier/run_matrix.sh
+
+# one milestone checkpoint against an implemented workspace
+sh checkpoints/m1-badge-gate/verify.sh
 ```
 
 ## Environment notes (read before claiming a result)
 
 The sandbox used to build this task has no Docker daemon and no
 Postgres server, so the executed test evidence in `audit/` was
-produced offline against SQLite: the Postgres EXCLUDE constraint
-migration is a deliberate no-op on SQLite, and the per-machine
-in-process lock in `bookings.py` carries the concurrency guarantee
-there. The `Dockerfile` and `docker-compose.yml` reproduce the
-two-container Postgres 16 deployment for reviewers with Docker;
-no Docker build timings are claimed in this repo because none were
-run here. The Playwright UI test runs for real when Chromium is
-installed and skips itself with an explicit reason when it is not.
+produced offline against SQLite. The database level exclusion is
+a deliberate no-op on SQLite, and the per-machine in-process lock
+in `bookings.py` carries the concurrency guarantee there. The
+compose stack is the deployment shape for reviewers with Docker:
+`docker compose up --build verify` runs the cross container probes
+and the behavior suite against Postgres and Redis for real, and
+exits non-zero if any probe fails. No Docker build timings are
+claimed in this repo because none were run in the sandbox. The
+Playwright UI test runs for real when Chromium is installed and
+skips itself with an explicit reason when it is not.
 
 ## What good looks like
 
@@ -121,5 +150,6 @@ installed and skips itself with an explicit reason when it is not.
 missing badges get 403, valid badges get 201, a booking inside the
 cooldown gets 409, a booking at `blocked_until` gets 201, 16
 parallel posts give 1x 201 and 15x 409, a lockout refunds exactly
-with 1:1 outbox rows and rolls back fully when a notice write fails, consumable totals agree across UI and API for two different quantity sets,
-and both legacy catalog routes still return 200.
+with 1:1 outbox rows and rolls back fully when a notice write
+fails, consumable totals agree across UI and API for two different
+quantity sets, and both legacy catalog routes still return 200.

@@ -1,6 +1,7 @@
 id: django-pg-makerspace-book-19229
 title: Extend a Django + Postgres makerspace catalog with badge gating, cooldown slots, lockout refunds, and consumable billing
 kind: B5 functional development
+version: 3.0.0
 difficulty: hard
 stack:
   language: Python 3.12
@@ -8,6 +9,7 @@ stack:
   database: Postgres 16 (docker-compose) and SQLite (offline sandbox runs)
   server: Gunicorn 23 with WhiteNoise 6.8
   browser_tests: Playwright 1.49 with Chromium
+  cache: Redis 7 (docker-compose)
 seed: 419229
 fixtures:
   machines: 16
@@ -17,15 +19,19 @@ fixtures:
   consumables: 8
 workspace: workspace/
 reference_solution: solution/solve.sh and solution/reference.patch
-alt_implementation: solution/alt_impl/apply_alt_impl.sh and solution/alt_impl/alt_impl.patch
+alt_implementation: ALT=1 solution/solve.sh and solution/alt_impl.patch
 verifier: verifier/run_verifier.sh
 verifier_matrix: verifier/run_matrix.sh
+compose_verify: verifier/compose_verify.py (verify service in docker-compose.yml)
+compose_services: api, db, cache, verify on internal backend network
+dependency_lock: workspace/requirements.lock
+milestones: milestones/DAG.json
 time_limits:
   cold_build_seconds: 90
   verifier_seconds: 45
 acceptance_criteria:
   - id: AC1
-    text: One complete Django + Postgres functional-development task: task statement, initial workspace, reference solution, and verifier are all present.
+    text: "One complete Django + Postgres functional-development task: task statement, initial workspace, reference solution, and verifier are all present."
   - id: AC2
     text: The environment starts on its own and reproduces deterministically (seed 419229, identical seed SHA-256 across runs).
   - id: AC3

@@ -1,6 +1,6 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
-Found 15 test(s).
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.Jz4evH/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.Jz4evH/work/workspace/test_db.sqlite3')...
+Found 42 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, contenttypes, makerspace, sessions
@@ -29,10 +29,44 @@ Running migrations:
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
 test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... ERROR
-test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /tmp/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.b6i44q/work/workspace/staticfiles/
+test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... /home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.Jz4evH/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
 FAIL
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
+test_agenda_reports_free_gaps (verifier.test_shop_console.ShopConsoleTest.test_agenda_reports_free_gaps) ... 2026-12-30 17:20:09,601 WARNING django.request Bad Request: /api/v1/agenda/
+ok
+test_booking_duration_and_totals (verifier.test_shop_console.ShopConsoleTest.test_booking_duration_and_totals) ... ok
+test_booking_quote_and_list (verifier.test_shop_console.ShopConsoleTest.test_booking_quote_and_list) ... 2026-12-30 17:20:09,615 WARNING django.request Bad Request: /api/v1/bookings/quote/
+ok
+test_catalog_endpoint_groups_and_filters (verifier.test_shop_console.ShopConsoleTest.test_catalog_endpoint_groups_and_filters) ... 2026-12-30 17:20:09,627 WARNING django.request Bad Request: /api/v1/catalog/
+ok
+test_consumable_price_book_and_quote (verifier.test_shop_console.ShopConsoleTest.test_consumable_price_book_and_quote) ... 2026-12-30 17:20:09,634 WARNING django.request Bad Request: /api/v1/consumables/quote/
+ok
+test_dashboard_and_member_pages_render (verifier.test_shop_console.ShopConsoleTest.test_dashboard_and_member_pages_render) ... ok
+test_exports_download (verifier.test_shop_console.ShopConsoleTest.test_exports_download) ... 2026-12-30 17:20:09,671 WARNING django.request Not Found: /exports/unknown/
+ok
+test_inventory_and_search_helpers (verifier.test_shop_console.ShopConsoleTest.test_inventory_and_search_helpers) ... ok
+test_lockout_preview_and_list (verifier.test_shop_console.ShopConsoleTest.test_lockout_preview_and_list) ... ok
+test_machine_detail_includes_history (verifier.test_shop_console.ShopConsoleTest.test_machine_detail_includes_history) ... ok
+test_member_directory_and_detail (verifier.test_shop_console.ShopConsoleTest.test_member_directory_and_detail) ... ok
+test_money_helpers (verifier.test_shop_console.ShopConsoleTest.test_money_helpers) ... ok
+test_reports_search_notices_activity_health (verifier.test_shop_console.ShopConsoleTest.test_reports_search_notices_activity_health) ... ok
+test_seed_definitions_and_commands (verifier.test_shop_console.ShopConsoleTest.test_seed_definitions_and_commands) ... ok
+test_validation_helpers (verifier.test_shop_console.ShopConsoleTest.test_validation_helpers) ... ok
+test_booking_ending_into_next_blocked_interval (verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval) ... FAIL
+test_cancelled_booking_frees_the_slot (verifier.test_expanded_rules.ExpandedRulesTest.test_cancelled_booking_frees_the_slot) ... ok
+test_charge_and_balance_arithmetic (verifier.test_expanded_rules.ExpandedRulesTest.test_charge_and_balance_arithmetic) ... ok
+test_consumable_lines_accumulate_across_requests (verifier.test_expanded_rules.ExpandedRulesTest.test_consumable_lines_accumulate_across_requests) ... FAIL
+test_future_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_future_badge_is_rejected) ... FAIL
+test_inactive_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_inactive_badge_is_rejected) ... FAIL
+test_invalid_window_is_a_client_error (verifier.test_expanded_rules.ExpandedRulesTest.test_invalid_window_is_a_client_error) ... 2026-12-30 17:20:09,814 WARNING django.request Bad Request: /api/v1/bookings/
+2026-12-30 17:20:09,816 WARNING django.request Bad Request: /api/v1/bookings/
+ok
+test_lockout_partial_overlap_and_survivors (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_partial_overlap_and_survivors) ... FAIL
+test_lockout_refund_uses_recorded_charge_per_booking (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_refund_uses_recorded_charge_per_booking) ... FAIL
+test_other_machine_same_time_is_fine (verifier.test_expanded_rules.ExpandedRulesTest.test_other_machine_same_time_is_fine) ... ok
+test_schedule_page_has_badge_banner_element (verifier.test_expanded_rules.ExpandedRulesTest.test_schedule_page_has_badge_banner_element) ... FAIL
+test_tier1_turnaround_boundary (verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary) ... FAIL
 test_after_cooldown_books_201 (verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201) ... ok
 test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync) ... FAIL
 test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api) ... FAIL
@@ -41,7 +75,190 @@ test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.tes
 test_legacy_catalog_api_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_api_unchanged) ... ok
 test_legacy_catalog_page_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_page_unchanged) ... ok
 test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403) ... FAIL
-test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... ok
+test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... 2026-12-30 17:20:10,158 ERROR django.request Internal Server Error: /api/v1/bookings/
+Traceback (most recent call last):
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/sqlite3/base.py", line 354, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/makerspace-matrix.Jz4evH/work/workspace/makerspace/views.py", line 226, in create_booking_api
+    booking = booking_service.create_booking(member, machine, start, end)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/makerspace-matrix.Jz4evH/work/workspace/makerspace/bookings.py", line 102, in create_booking
+    booking = Booking.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/query.py", line 679, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 892, in save
+    self.save_base(
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 998, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 1161, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 1202, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/query.py", line 1847, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/sql/compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/sqlite3/base.py", line 354, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: database is locked
+2026-12-30 17:20:10,160 ERROR django.request Internal Server Error: /api/v1/bookings/
+Traceback (most recent call last):
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/sqlite3/base.py", line 354, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/makerspace-matrix.Jz4evH/work/workspace/makerspace/views.py", line 226, in create_booking_api
+    booking = booking_service.create_booking(member, machine, start, end)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/makerspace-matrix.Jz4evH/work/workspace/makerspace/bookings.py", line 102, in create_booking
+    booking = Booking.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/query.py", line 679, in create
+    obj.save(force_insert=True, using=self.db)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 892, in save
+    self.save_base(
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 998, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 1161, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/base.py", line 1202, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/query.py", line 1847, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/sql/compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/backends/sqlite3/base.py", line 354, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: database is locked
+2026-12-30 17:20:10,169 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,170 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,171 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,172 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,174 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,174 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,177 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,180 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,181 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,181 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,183 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,184 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-30 17:20:10,185 WARNING django.request Conflict: /api/v1/bookings/
+FAIL
 test_valid_badge_books_201 (verifier.test_booking_rules.BookingRulesTest.test_valid_badge_books_201) ... ok
 test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds) ... ERROR
 test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
@@ -50,7 +267,7 @@ test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.te
 ERROR: test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_lockout_api.py", line 116, in test_lockout_atomic_rollback_on_outbox_failure
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_lockout_api.py", line 116, in test_lockout_atomic_rollback_on_outbox_failure
     with patch("makerspace.lockouts.Outbox.objects.create", side_effect=flaky):
   File "/usr/lib/python3.12/unittest/mock.py", line 1442, in __enter__
     self.target = self.getter()
@@ -64,29 +281,29 @@ AttributeError: module 'makerspace.lockouts' has no attribute 'Outbox'
 ERROR: test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_e2e_playwright.py", line 127, in test_badge_rejection_shows_banner_and_valid_booking_succeeds
     self._ui(run)
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 71, in _ui
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_e2e_playwright.py", line 71, in _ui
     raise payload
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 31, in _target
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_e2e_playwright.py", line 31, in _target
     box["result"] = fn()
                     ^^^^
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_e2e_playwright.py", line 111, in run
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_e2e_playwright.py", line 111, in run
     page.wait_for_selector("#badge-banner", timeout=5000)
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 8169, in wait_for_selector
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 8169, in wait_for_selector
     self._sync(
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
     return task.result()
            ^^^^^^^^^^^^^
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/_impl/_page.py", line 424, in wait_for_selector
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/_impl/_page.py", line 424, in wait_for_selector
     return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 323, in wait_for_selector
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 323, in wait_for_selector
     await self._channel.send("waitForSelector", locals_to_params(locals()))
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 61, in send
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 61, in send
     return await self._connection.wrap_api_call(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19229/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 528, in wrap_api_call
+  File "/home/hatch/work/venv19229/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 528, in wrap_api_call
     raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
 playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 5000ms exceeded.
 Call log:
@@ -97,7 +314,7 @@ Call log:
 FAIL: test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_lockout_api.py", line 74, in test_lockout_refunds_exact_and_writes_one_outbox_row_each
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_lockout_api.py", line 74, in test_lockout_refunds_exact_and_writes_one_outbox_row_each
     self.assertEqual(data["total_refund"], "36.00")
 AssertionError: '0.00' != '36.00'
 - 0.00
@@ -105,10 +322,88 @@ AssertionError: '0.00' != '36.00'
 
 
 ======================================================================
+FAIL: test_booking_ending_into_next_blocked_interval (verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 102, in test_booking_ending_into_next_blocked_interval
+    self.assertEqual(before.status_code, 409, before.content)
+AssertionError: 201 != 409 : b'{"id":2,"machine_id":1,"member_id":1,"start_ts":"2026-04-07T10:00:00+00:00","end_ts":"2026-04-07T11:00:00+00:00","blocked_until":"2026-04-07T11:00:00+00:00","status":"active","credits_charged":"12.00","material_total":"0.00","lines":[]}'
+
+======================================================================
+FAIL: test_consumable_lines_accumulate_across_requests (verifier.test_expanded_rules.ExpandedRulesTest.test_consumable_lines_accumulate_across_requests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 134, in test_consumable_lines_accumulate_across_requests
+    self.assertEqual(first.json()["material_total"], "22.50")
+AssertionError: '0.00' != '22.50'
+- 0.00
++ 22.50
+
+
+======================================================================
+FAIL: test_future_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_future_badge_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 84, in test_future_badge_is_rejected
+    self.assertEqual(resp.status_code, 403, resp.content)
+AssertionError: 201 != 403 : b'{"id":1,"machine_id":1,"member_id":3,"start_ts":"2026-04-06T09:00:00+00:00","end_ts":"2026-04-06T10:00:00+00:00","blocked_until":"2026-04-06T10:00:00+00:00","status":"active","credits_charged":"12.00","material_total":"0.00","lines":[]}'
+
+======================================================================
+FAIL: test_inactive_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_inactive_badge_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 77, in test_inactive_badge_is_rejected
+    self.assertEqual(resp.status_code, 403, resp.content)
+AssertionError: 201 != 403 : b'{"id":1,"machine_id":1,"member_id":2,"start_ts":"2026-04-06T09:00:00+00:00","end_ts":"2026-04-06T10:00:00+00:00","blocked_until":"2026-04-06T10:00:00+00:00","status":"active","credits_charged":"12.00","material_total":"0.00","lines":[]}'
+
+======================================================================
+FAIL: test_lockout_partial_overlap_and_survivors (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_partial_overlap_and_survivors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 166, in test_lockout_partial_overlap_and_survivors
+    self.assertEqual(resp.json()["total_refund"], "12.00")
+AssertionError: '0.00' != '12.00'
+- 0.00
++ 12.00
+
+
+======================================================================
+FAIL: test_lockout_refund_uses_recorded_charge_per_booking (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_refund_uses_recorded_charge_per_booking)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 193, in test_lockout_refund_uses_recorded_charge_per_booking
+    self.assertEqual(resp.json()["total_refund"], "39.24")
+AssertionError: '0.00' != '39.24'
+- 0.00
++ 39.24
+
+
+======================================================================
+FAIL: test_schedule_page_has_badge_banner_element (verifier.test_expanded_rules.ExpandedRulesTest.test_schedule_page_has_badge_banner_element)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 205, in test_schedule_page_has_badge_banner_element
+    self.assertIn(b'id="badge-banner"', resp.content)
+AssertionError: b'id="badge-banner"' not found in b'<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Makerspace Schedule</title>\n  <style>\n    body { font-family: sans-serif; margin: 2rem; color: #1d2733; }\n    nav a { margin-right: 1rem; }\n    table { border-collapse: collapse; margin: 1rem 0; }\n    th, td { border: 1px solid #c8d2dc; padding: 0.35rem 0.6rem; text-align: left; }\n    th { background: #eef3f7; }\n    .summary { display: flex; gap: 1rem; flex-wrap: wrap; }\n    .summary div { border: 1px solid #c8d2dc; padding: 0.75rem 1rem; }\n    label { display: block; margin: 0.5rem 0; }\n  </style>\n</head>\n<body>\n  <nav>\n    <a href="/machines/">Machines</a>\n    <a href="/schedule/">Schedule</a>\n    <a href="/dashboard/">Dashboard</a>\n    <a href="/members/">Members</a>\n  </nav>\n  \n  <h1>Booking Schedule</h1>\n\n  <h2>Book a machine</h2>\n  <form id="booking-form">\n    <label>Member\n      <select id="member_id" name="member_id">\n        \n        <option value="1">Member Boundary</option>\n        \n        <option value="2">Member Inactive</option>\n        \n        <option value="3">Member Future</option>\n        \n      </select>\n    </label>\n    <label>Machine\n      <select id="machine_id" name="machine_id">\n        \n        <option value="1">Laser Boundary (Tier 2)</option>\n        \n        <option value="2">Printer Boundary (Tier 1)</option>\n        \n      </select>\n    </label>\n    <label>Start\n      <input id="start_ts" name="start_ts" type="datetime-local" value="2026-03-02T09:00">\n    </label>\n    <label>End\n      <input id="end_ts" name="end_ts" type="datetime-local" value="2026-03-02T10:00">\n    </label>\n    <button id="book-button" type="submit">Book</button>\n  </form>\n  <div id="result" role="status"></div>\n\n  <h2>Coming up</h2>\n  <ul id="upcoming-list">\n    \n    <li>No upcoming sessions on the calendar.</li>\n    \n  </ul>\n\n  <h2>Active bookings</h2>\n  <table id="booking-table">\n    <thead>\n      <tr><th>ID</th><th>Machine</th><th>Member</th><th>Start</th><th>End</th><th>Material total</th></tr>\n    </thead>\n    <tbody>\n      \n    </tbody>\n  </table>\n\n  <script>\n    // The booking form posts to the bookings endpoint and reports\n    // the new booking id in the result line on success.\n    document.getElementById("booking-form").addEventListener("submit", async (event) => {\n      event.preventDefault();\n      const result = document.getElementById("result");\n      const payload = {\n        member_id: parseInt(document.getElementById("member_id").value, 10),\n        machine_id: parseInt(document.getElementById("machine_id").value, 10),\n        start_ts: document.getElementById("start_ts").value + ":00+00:00",\n        end_ts: document.getElementById("end_ts").value + ":00+00:00",\n      };\n      const response = await fetch("/api/v1/bookings/", {\n        method: "POST",\n        headers: {"Content-Type": "application/json"},\n        body: JSON.stringify(payload),\n      });\n      if (response.ok) {\n        const data = await response.json();\n        result.textContent = "Booked: booking " + data.id;\n      }\n    });\n  </script>\n</body>\n</html>\n'
+
+======================================================================
+FAIL: test_tier1_turnaround_boundary (verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_expanded_rules.py", line 90, in test_tier1_turnaround_boundary
+    self.assertEqual(first.json()["blocked_until"], "2026-04-06T10:15:00+00:00")
+AssertionError: '2026-04-06T10:00:00+00:00' != '2026-04-06T10:15:00+00:00'
+- 2026-04-06T10:00:00+00:00
+?               ^^
++ 2026-04-06T10:15:00+00:00
+?               ^^
+
+
+======================================================================
 FAIL: test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 158, in test_consumables_different_quantities_sync
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 158, in test_consumables_different_quantities_sync
     self.assertEqual(resp.json()["material_total"], "48.75")
 AssertionError: '0.00' != '48.75'
 - 0.00
@@ -119,7 +414,7 @@ AssertionError: '0.00' != '48.75'
 FAIL: test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 138, in test_consumables_sync_totals_in_api
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 138, in test_consumables_sync_totals_in_api
     self.assertEqual(resp.json()["material_total"], "53.75")
 AssertionError: '0.00' != '53.75'
 - 0.00
@@ -130,7 +425,7 @@ AssertionError: '0.00' != '53.75'
 FAIL: test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 82, in test_cooldown_window_rejected_409
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 82, in test_cooldown_window_rejected_409
     self.assertEqual(inside.status_code, 409, inside.content)
 AssertionError: 201 != 409 : b'{"id":6,"machine_id":7,"member_id":10,"start_ts":"2026-03-02T10:15:00+00:00","end_ts":"2026-03-02T11:15:00+00:00","blocked_until":"2026-03-02T11:15:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
@@ -138,7 +433,7 @@ AssertionError: 201 != 409 : b'{"id":6,"machine_id":7,"member_id":10,"start_ts":
 FAIL: test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 74, in test_expired_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":7,"machine_id":9,"member_id":14,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
@@ -146,15 +441,29 @@ AssertionError: 201 != 403 : b'{"id":7,"machine_id":9,"member_id":14,"start_ts":
 FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/makerspace-matrix.b6i44q/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
     self.assertEqual(resp.status_code, 403, resp.content)
 AssertionError: 201 != 403 : b'{"id":8,"machine_id":15,"member_id":24,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
+======================================================================
+FAIL: test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409)
 ----------------------------------------------------------------------
-Ran 15 tests in 8.121s
+Traceback (most recent call last):
+  File "/tmp/makerspace-matrix.Jz4evH/work/verifier/test_booking_rules.py", line 118, in test_sixteen_parallel_posts_yield_one_201_fifteen_409
+    self.assertEqual(errors, [])
+AssertionError: Lists differ: ["OperationalError('database is locked')",[583 chars]d')"] != []
 
-FAILED (failures=6, errors=2)
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.b6i44q/work/workspace/test_db.sqlite3')...
-verifier exit=1 elapsed=10s
-state=nop exit=1 elapsed=10s
-date=2026-12-28T18:10:15Z
+First list contains 15 additional elements.
+First extra element 0:
+"OperationalError('database is locked')"
+
+Diff is 680 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 42 tests in 7.634s
+
+FAILED (failures=15, errors=2)
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.Jz4evH/work/workspace/test_db.sqlite3')...
+verifier exit=1 elapsed=9s
+state=nop exit=1 elapsed=9s
+date=2026-12-30T17:20:17Z

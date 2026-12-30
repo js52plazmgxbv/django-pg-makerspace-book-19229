@@ -1,0 +1,33 @@
+{% extends "makerspace/base.html" %}
+{% block title %}Makerspace Dashboard{% endblock %}
+{% block content %}
+  <h1>Shop Dashboard</h1>
+  <section class="summary">
+    <div><strong>{{ summary.machines }}</strong> machines</div>
+    <div><strong>{{ summary.available }}</strong> available</div>
+    <div><strong>{{ directory.members }}</strong> members</div>
+    <div><strong>{{ directory.tier2_trained }}</strong> Tier-2 trained</div>
+    <div><strong>{{ overview.active_bookings }}</strong> active bookings</div>
+    <div><strong>{{ overview.outbox_rows }}</strong> notices</div>
+  </section>
+
+  <h2>Recent activity</h2>
+  <ul id="activity-list">
+    {% for entry in activity %}
+    <li>{{ entry.summary }}</li>
+    {% empty %}
+    <li>No activity recorded yet.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Badges expiring soon</h2>
+  <table id="expiry-table">
+    <thead><tr><th>Member</th><th>Tier</th><th>Expires</th><th>Days left</th></tr></thead>
+    <tbody>
+      {% for badge in expiring %}
+      <tr><td>{{ badge.member_name }}</td><td>{{ badge.tier }}</td><td>{{ badge.expires_at }}</td><td>{{ badge.days_left }}</td></tr>
+      {% empty %}
+      <tr><td colspan="4">No badges expire in the next sixty days.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>{% endblock %}

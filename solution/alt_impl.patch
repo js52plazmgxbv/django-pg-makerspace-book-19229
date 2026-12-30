@@ -1,0 +1,401 @@
+diff --git a/makerspace/bookings.py b/makerspace/bookings.py
+index a843d7b..b0735bd 100644
+--- a/makerspace/bookings.py
++++ b/makerspace/bookings.py
+@@ -5,9 +5,12 @@ records the interval the machine is spoken for. Staff read the same
+ rows back through the schedule page, the agenda endpoint, and the
+ member activity report, so creation keeps its bookkeeping in this
+ one module."""
++import threading
++from datetime import timedelta
+ from decimal import Decimal, ROUND_HALF_UP
+ 
+ from django.db import transaction
++from django.db.models import F
+ from django.utils import timezone
+ 
+ from .models import Badge, Booking, Machine
+@@ -85,33 +88,72 @@ def machine_bookings(machine, status="active", limit=50):
+     return [booking_row_with_names(booking) for booking in rows[:limit]]
+ 
+ 
++_GATES = {}
++_GATES_LOCK = threading.Lock()
++
++
++def _gate(machine_id):
++    with _GATES_LOCK:
++        return _GATES.setdefault(machine_id, threading.Lock())
++
++
++def _intervals_touch(left_start, left_end, right_start, right_end):
++    return left_start < right_end and right_start < left_end
++
++
++def _member_is_trained(member, tier):
++    moment = timezone.now()
++    return Badge.objects.filter(
++        member_id=member.id,
++        tier__gte=tier,
++        active=True,
++        issued_at__lte=moment,
++        expires_at__gt=moment,
++    ).exists()
++
++
+ def create_booking(member, machine, start, end):
+-    """Record a booking and charge the member credit balance."""
++    """Reserve a machine session for a trained member.
++
++    Competing bookings for the same machine queue on a per machine
++    gate, then the active calendar for that machine is scanned in
++    Python. A database trigger from migration 0002 repeats the
++    overlap test at insert time on both supported engines.
++    """
+     if end <= start:
+         raise ValueError("end_ts must be after start_ts")
+-    with transaction.atomic():
+-        overlap = Booking.objects.filter(
+-            machine=machine,
+-            status="active",
+-            start_ts__lt=end,
+-            end_ts__gt=start,
+-        ).exists()
+-        if overlap:
+-            raise SlotConflictError("requested slot overlaps an existing booking")
+-        charge = _charge(machine, start, end)
+-        booking = Booking.objects.create(
+-            machine=machine,
+-            member=member,
+-            start_ts=start,
+-            end_ts=end,
+-            blocked_until=end,
+-            credits_charged=charge,
+-        )
+-        member.credits = (member.credits - charge).quantize(
+-            Decimal("0.01"), rounding=ROUND_HALF_UP
++    if not _member_is_trained(member, machine.tier):
++        raise BadgeRequiredError(
++            f"member {member.id} has no valid Tier-{machine.tier} badge"
+         )
+-        member.save(update_fields=["credits"])
+-        return booking
++    reserved_until = end + timedelta(minutes=machine.cooldown_minutes)
++    with _gate(machine.id):
++        with transaction.atomic():
++            locked = Machine.objects.select_for_update().get(pk=machine.pk)
++            reserved_until = end + timedelta(minutes=locked.cooldown_minutes)
++            calendar = Booking.objects.filter(
++                machine_id=locked.id, status="active"
++            ).only("start_ts", "end_ts", "blocked_until")
++            for row in calendar:
++                row_end = row.blocked_until or row.end_ts
++                if _intervals_touch(start, reserved_until, row.start_ts, row_end):
++                    raise SlotConflictError(
++                        "requested slot overlaps a blocked interval (cooldown applies)"
++                    )
++            charge = session_charge(locked.hourly_rate, start, end)
++            booking = Booking.objects.create(
++                machine=locked,
++                member=member,
++                start_ts=start,
++                end_ts=end,
++                blocked_until=reserved_until,
++                credits_charged=charge,
++            )
++            type(member).objects.filter(pk=member.pk).update(
++                credits=F("credits") - charge
++            )
++            member.refresh_from_db(fields=["credits"])
++            return booking
+ 
+ 
+ def cancel_booking(booking):
+diff --git a/makerspace/lockouts.py b/makerspace/lockouts.py
+index 8e09db3..1fb46fb 100644
+--- a/makerspace/lockouts.py
++++ b/makerspace/lockouts.py
+@@ -7,8 +7,9 @@ see why the machine was unavailable."""
+ from decimal import Decimal
+ 
+ from django.db import transaction
++from django.db.models import F
+ 
+-from .models import Booking, Lockout
++from .models import Booking, Lockout, Member, Outbox
+ from .money import format_money
+ from .presenters import lockout_row
+ 
+@@ -51,8 +52,23 @@ def lockout_history(machine=None, limit=25):
+     return [lockout_row(lockout) for lockout in rows[:limit]]
+ 
+ 
++def _notice_payload(lockout, booking, machine, reason, refund):
++    return {
++        "booking_id": booking.id,
++        "refund": str(refund),
++        "lockout_id": lockout.id,
++        "machine_id": machine.id,
++        "reason": reason,
++    }
++
++
+ def apply_lockout(machine, start, end, reason, supervisor):
+-    """Record a maintenance window and cancel overlapping sessions."""
++    """Take a machine out of service and settle displaced sessions.
++
++    Credits move with database side increments, sessions flip to
++    cancelled one by one, and a notice row follows each refund. All
++    of it commits together or not at all.
++    """
+     with transaction.atomic():
+         lockout = Lockout.objects.create(
+             machine=machine,
+@@ -61,15 +77,29 @@ def apply_lockout(machine, start, end, reason, supervisor):
+             reason=reason,
+             supervisor=supervisor,
+         )
+-        affected = list(
+-            Booking.objects.filter(
++        displaced = list(
++            Booking.objects.select_for_update()
++            .filter(
+                 machine=machine,
+                 status="active",
+                 start_ts__lt=end,
+                 end_ts__gt=start,
+-            ).order_by("id")
++            )
++            .order_by("id")
+         )
+-        for booking in affected:
++        refunded = Decimal("0.00")
++        for booking in displaced:
++            amount = booking.credits_charged.quantize(Decimal("0.01"))
++            Member.objects.filter(pk=booking.member_id).update(
++                credits=F("credits") + amount
++            )
+             booking.status = "cancelled"
+             booking.save(update_fields=["status"])
+-        return lockout, affected, Decimal("0.00")
++            Outbox.objects.create(
++                kind="lockout_refund",
++                booking=booking,
++                member_id=booking.member_id,
++                payload=_notice_payload(lockout, booking, machine, reason, amount),
++            )
++            refunded += amount
++        return lockout, displaced, refunded
+diff --git a/makerspace/migrations/0002_booking_trigger.py b/makerspace/migrations/0002_booking_trigger.py
+new file mode 100644
+index 0000000..2e7f72a
+--- /dev/null
++++ b/makerspace/migrations/0002_booking_trigger.py
+@@ -0,0 +1,82 @@
++"""Insert time overlap guard for machine reservations.
++
++A trigger inspects every new booking row before it lands. When an
++active row for the same machine already covers part of the new
++reserved interval, the insert aborts. Postgres runs the check in a
++plpgsql function and SQLite runs the equivalent trigger body, so
++the guard holds on the container database and on local files."""
++from django.db import migrations
++
++POSTGRES_FUNCTION = """
++CREATE OR REPLACE FUNCTION makerspace_reservation_guard()
++RETURNS trigger AS $$
++BEGIN
++  IF NEW.status = 'active' AND EXISTS (
++    SELECT 1 FROM makerspace_booking AS existing
++    WHERE existing.machine_id = NEW.machine_id
++      AND existing.status = 'active'
++      AND existing.start_ts < NEW.blocked_until
++      AND existing.blocked_until > NEW.start_ts
++  ) THEN
++    RAISE EXCEPTION 'reservation overlaps an active booking on machine %',
++      NEW.machine_id;
++  END IF;
++  RETURN NEW;
++END;
++$$ LANGUAGE plpgsql;
++DROP TRIGGER IF EXISTS booking_reservation_guard ON makerspace_booking;
++CREATE TRIGGER booking_reservation_guard
++BEFORE INSERT ON makerspace_booking
++FOR EACH ROW EXECUTE FUNCTION makerspace_reservation_guard();
++"""
++
++SQLITE_TRIGGER = """
++CREATE TRIGGER booking_reservation_guard
++BEFORE INSERT ON makerspace_booking
++FOR EACH ROW
++WHEN NEW.status = 'active'
++BEGIN
++  SELECT RAISE(ABORT, 'reservation overlaps an active booking')
++  WHERE EXISTS (
++    SELECT 1 FROM makerspace_booking AS existing
++    WHERE existing.machine_id = NEW.machine_id
++      AND existing.status = 'active'
++      AND existing.start_ts < NEW.blocked_until
++      AND existing.blocked_until > NEW.start_ts
++  );
++END;
++"""
++
++
++def install_guard(apps, schema_editor):
++    vendor = schema_editor.connection.vendor
++    if vendor == "postgresql":
++        schema_editor.execute(POSTGRES_FUNCTION)
++    elif vendor == "sqlite":
++        schema_editor.execute(SQLITE_TRIGGER)
++
++
++def remove_guard(apps, schema_editor):
++    vendor = schema_editor.connection.vendor
++    if vendor == "postgresql":
++        schema_editor.execute(
++            "DROP TRIGGER IF EXISTS booking_reservation_guard "
++            "ON makerspace_booking"
++        )
++        schema_editor.execute(
++            "DROP FUNCTION IF EXISTS makerspace_reservation_guard()"
++        )
++    elif vendor == "sqlite":
++        schema_editor.execute(
++            "DROP TRIGGER IF EXISTS booking_reservation_guard"
++        )
++
++
++class Migration(migrations.Migration):
++    dependencies = [
++        ("makerspace", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.RunPython(install_guard, remove_guard),
++    ]
+diff --git a/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
+index 539c3cb..39858de 100644
+--- a/makerspace/templates/makerspace/schedule.html
++++ b/makerspace/templates/makerspace/schedule.html
+@@ -3,6 +3,7 @@
+ {% block content %}
+   <h1>Booking Schedule</h1>
+ 
++  <div id="badge-banner" role="alert" hidden></div>
+   <h2>Book a machine</h2>
+   <form id="booking-form">
+     <label>Member
+@@ -58,25 +59,39 @@
+   </table>
+ 
+   <script>
+-    // The booking form posts to the bookings endpoint and reports
+-    // the new booking id in the result line on success.
+-    document.getElementById("booking-form").addEventListener("submit", async (event) => {
++    const form = document.querySelector("#booking-form");
++    const banner = document.querySelector("#badge-banner");
++    const resultLine = document.querySelector("#result");
++
++    async function submitBooking(event) {
+       event.preventDefault();
+-      const result = document.getElementById("result");
+-      const payload = {
+-        member_id: parseInt(document.getElementById("member_id").value, 10),
+-        machine_id: parseInt(document.getElementById("machine_id").value, 10),
+-        start_ts: document.getElementById("start_ts").value + ":00+00:00",
+-        end_ts: document.getElementById("end_ts").value + ":00+00:00",
++      banner.hidden = true;
++      banner.textContent = "";
++      resultLine.textContent = "";
++      const body = {
++        member_id: Number(document.querySelector("#member_id").value),
++        machine_id: Number(document.querySelector("#machine_id").value),
++        start_ts: document.querySelector("#start_ts").value + ":00+00:00",
++        end_ts: document.querySelector("#end_ts").value + ":00+00:00",
+       };
+-      const response = await fetch("/api/v1/bookings/", {
++      const reply = await fetch("/api/v1/bookings/", {
+         method: "POST",
+         headers: {"Content-Type": "application/json"},
+-        body: JSON.stringify(payload),
++        body: JSON.stringify(body),
+       });
+-      if (response.ok) {
+-        const data = await response.json();
+-        result.textContent = "Booked: booking " + data.id;
++      const payload = await reply.json().catch(() => ({}));
++      if (reply.ok) {
++        resultLine.textContent = "Booked: booking " + payload.id;
++        return;
++      }
++      if (reply.status === 403) {
++        banner.textContent =
++          "Badge certification required: " + (payload.error || "training record needed");
++        banner.hidden = false;
++        return;
+       }
+-    });
++      resultLine.textContent = "Booking failed: " + (payload.error || reply.status);
++    }
++
++    form.addEventListener("submit", submitBooking);
+   </script>{% endblock %}
+diff --git a/makerspace/views.py b/makerspace/views.py
+index 6f6118a..60c5ef3 100644
+--- a/makerspace/views.py
++++ b/makerspace/views.py
+@@ -7,6 +7,7 @@ Booking and maintenance writes go through their service modules so
+ the rules live next to the records they change."""
+ from decimal import Decimal
+ 
++from django.db.models import Sum
+ from django.http import HttpResponse
+ from django.shortcuts import get_object_or_404, render
+ from django.utils import timezone
+@@ -319,24 +320,32 @@ def lockout_list_api(request):
+ 
+ @api_view(["POST"])
+ def add_consumables_api(request, booking_id):
+-    """Record consumable lines against a booking."""
++    """Attach material lines to a booking and retotal the booking.
++
++    After the lines land, the booking total is rebuilt from the line
++    ledger itself, which keeps the stored figure tied to the rows a
++    member can inspect on the booking detail.
++    """
+     booking = get_object_or_404(Booking, pk=booking_id)
+-    lines = request.data.get("lines") or []
+-    created = []
+-    for item in lines:
+-        consumable = get_object_or_404(Consumable, pk=item.get("consumable_id"))
+-        quantity = int(item.get("quantity", 1))
+-        line_total = (consumable.unit_price * Decimal(quantity)).quantize(Decimal("0.01"))
+-        line = ConsumableLine.objects.create(
++    for entry in request.data.get("lines") or []:
++        item = get_object_or_404(Consumable, pk=entry.get("consumable_id"))
++        qty = int(entry.get("quantity", 1))
++        ConsumableLine.objects.create(
+             booking=booking,
+-            consumable=consumable,
+-            quantity=quantity,
+-            line_total=line_total,
++            consumable=item,
++            quantity=qty,
++            line_total=(item.unit_price * Decimal(qty)).quantize(Decimal("0.01")),
+         )
+-        created.append(line)
++    ledger = ConsumableLine.objects.filter(booking=booking).aggregate(
++        total=Sum("line_total")
++    )
++    booking.material_total = (ledger["total"] or Decimal("0.00")).quantize(
++        Decimal("0.01")
++    )
++    booking.save(update_fields=["material_total"])
++    booking.refresh_from_db()
+     return Response(_booking_json(booking), status=status.HTTP_201_CREATED)
+ 
+-
+ @api_view(["GET"])
+ def consumable_list_api(request):
+     query = request.query_params.get("q")

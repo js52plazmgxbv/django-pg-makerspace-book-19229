@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Makerspace Machines</title>
-</head>
-<body>
+{% extends "makerspace/base.html" %}
+{% block title %}Makerspace Machines{% endblock %}
+{% block content %}
   <h1>Machines</h1>
+  <section class="summary">
+    <div><strong>{{ summary.machines }}</strong> machines</div>
+    <div><strong>{{ summary.available }}</strong> available</div>
+    <div><strong>{{ summary.active_bookings }}</strong> active bookings</div>
+  </section>
   <table id="machine-table">
     <thead>
       <tr><th>ID</th><th>Name</th><th>Kind</th><th>Tier</th><th>Cooldown (min)</th><th>Rate / hour</th><th>Status</th></tr>
@@ -24,6 +25,12 @@
       {% endfor %}
     </tbody>
   </table>
-  <p><a href="/schedule/">Booking schedule</a></p>
-</body>
-</html>
+  {% for group in groups %}
+  <h2>{{ group.label }}</h2>
+  <ul>
+    {% for machine in group.machines %}
+    <li>{{ machine.name }} (Tier {{ machine.tier }}, {{ machine.hourly_rate }} per hour)</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p><a href="/schedule/">Booking schedule</a></p>{% endblock %}

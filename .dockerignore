@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+audit
+checkpoints
+milestones
+solution
+tests
+verification
+verifier
+workspace/db.sqlite3
+workspace/test_db.sqlite3
+workspace/staticfiles

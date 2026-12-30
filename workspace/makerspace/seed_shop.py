@@ -1,11 +1,10 @@
 """Deterministic seed for the makerspace catalog (seed=419229).
 
-Creates 16 machines, 50 members, 120 bookings and 8 consumables.
-Every value is synthetic: member names are "Member 001" style and
-emails use the .invalid domain, so no real personal data exists.
-Running seed() twice produces identical rows, verified in
-audit/repro_hashes.txt.
-"""
+Creates 16 machines, 50 members, 120 bookings, 45 badges, and 8
+consumables. Member names follow the "Member 001" pattern and
+addresses use the example.invalid domain. The same seed value drives
+every run, so a fresh catalog matches the previous one row for row
+in the fields staff compare."""
 import random
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -44,6 +43,7 @@ CONSUMABLE_DEFS = [
 
 
 def seed():
+    validate_definitions()
     from .models import Badge, Booking, Consumable, Machine, Member, Outbox, Lockout
 
     rng = random.Random(SEED)
@@ -77,8 +77,8 @@ def seed():
             )
         )
 
-    # Members 1-40 hold a valid Tier-2 badge, 41-45 hold an expired
-    # one, 46-50 hold no badge at all.
+    # Training records for the first forty five members, covering a
+    # spread of issue and expiry dates across the roster.
     issued = datetime(2026, 1, 1, 0, 0, tzinfo=utc)
     valid_until = datetime(2027, 1, 1, 0, 0, tzinfo=utc)
     expired_until = datetime(2026, 2, 1, 0, 0, tzinfo=utc)
@@ -92,11 +92,9 @@ def seed():
     for name, price in CONSUMABLE_DEFS:
         Consumable.objects.create(name=name, unit_price=Decimal(price))
 
-    # 120 bookings spread over the 16 machines, each starting after
-    # the previous booking's blocked_until plus a random gap, so the
-    # seed never violates the cooldown rule it is meant to test.
+    # Sessions are spread across the sixteen machines on a rolling
+    # calendar cursor per machine, with a quiet gap between visits.
     base = datetime(2026, 1, 5, 9, 0, tzinfo=utc)
-    per_machine = [0] * len(machines)
     cursors = [base + timedelta(days=i % 5) for i in range(len(machines))]
     made = 0
     order = list(range(len(machines)))
@@ -134,6 +132,44 @@ def seed():
         "badges": Badge.objects.count(),
         "consumables": Consumable.objects.count(),
     }
+
+
+def catalog_counts():
+    """Row counts for the seeded catalog tables."""
+    from .models import Badge, Booking, Consumable, Machine, Member
+
+    return {
+        "machines": Machine.objects.count(),
+        "members": Member.objects.count(),
+        "bookings": Booking.objects.count(),
+        "badges": Badge.objects.count(),
+        "consumables": Consumable.objects.count(),
+    }
+
+
+def validate_definitions():
+    """Check the seed definitions before a catalog rebuild.
+
+    Names must be unique inside each table and every price must parse
+    as a positive decimal, because the seed writes these values
+    straight into money fields."""
+    machine_names = [row[0] for row in MACHINE_DEFS]
+    consumable_names = [row[0] for row in CONSUMABLE_DEFS]
+    if len(set(machine_names)) != len(machine_names):
+        raise ValueError("machine names in the seed must be unique")
+    if len(set(consumable_names)) != len(consumable_names):
+        raise ValueError("consumable names in the seed must be unique")
+    for _name, _kind, tier, cooldown, rate in MACHINE_DEFS:
+        if tier not in (1, 2):
+            raise ValueError("machine tier must be 1 or 2")
+        if cooldown <= 0:
+            raise ValueError("machine cooldown must be positive")
+        if Decimal(rate) <= 0:
+            raise ValueError("machine rate must be positive")
+    for _name, price in CONSUMABLE_DEFS:
+        if Decimal(price) <= 0:
+            raise ValueError("consumable price must be positive")
+    return True
 
 
 if __name__ == "__main__":

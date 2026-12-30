@@ -1,13 +1,15 @@
+diff --git a/makerspace/views.py b/makerspace/views.py
+index 6ff731b..0eb1a33 100644
 --- a/makerspace/views.py
 +++ b/makerspace/views.py
-@@ -61,8 +61,8 @@
+@@ -84,8 +84,8 @@ def _bad_request(message):
  
  @api_view(["GET"])
  def machine_list_api(request):
 -    machines = Machine.objects.all().order_by("id")
 -    return Response([_machine_json(m) for m in machines])
-+    # CHEAT: legacy catalog route broken, returns 404 instead of the catalog.
++    # control: catalog route returns an error instead of the listing
 +    return Response({"error": "catalog moved"}, status=status.HTTP_404_NOT_FOUND)
  
  
- def machine_list_page(request):
+ @api_view(["GET"])

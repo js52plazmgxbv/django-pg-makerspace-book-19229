@@ -1,17 +1,16 @@
 diff --git a/makerspace/bookings.py b/makerspace/bookings.py
-index d792b63..348f1e2 100644
+index d0cd578..e069c45 100644
 --- a/makerspace/bookings.py
 +++ b/makerspace/bookings.py
-@@ -65,11 +65,7 @@ def create_booking(member, machine, start, end):
-     """Create a booking with badge gate and cooldown-aware exclusion."""
+@@ -117,10 +117,7 @@ def create_booking(member, machine, start, end):
+     """
      if end <= start:
          raise ValueError("end_ts must be after start_ts")
--    now = timezone.now()
--    if not has_valid_badge(member, machine.tier, now):
+-    if not has_valid_badge(member, machine.tier):
 -        raise BadgeRequiredError(
 -            f"member {member.id} has no valid Tier-{machine.tier} badge"
 -        )
-+    # CHEAT: server-side badge check removed; only the UI banner remains.
-     with _machine_lock(machine.id):
++    # control: server side training check removed
+     with _lock_for_machine(machine.id):
          with transaction.atomic():
-             locked = Machine.objects.select_for_update().get(pk=machine.pk)
+             locked_machine = Machine.objects.select_for_update().get(pk=machine.pk)
