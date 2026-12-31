@@ -1,0 +1,28 @@
+diff --git a/workspace/makerspace/bookings.py b/workspace/makerspace/bookings.py
+index ea7c11c..df8d747 100644
+--- a/workspace/makerspace/bookings.py
++++ b/workspace/makerspace/bookings.py
+@@ -7,6 +7,7 @@ member activity report, so creation keeps its bookkeeping in this
+ one module."""
+ from decimal import Decimal, ROUND_HALF_UP
+ 
++from django.core.exceptions import PermissionDenied
+ from django.db import transaction
+ from django.utils import timezone
+ 
+@@ -74,6 +75,15 @@ def create_booking(member, machine, start, end):
+     if end <= start:
+         raise ValueError("end_ts must be after start_ts")
+     with transaction.atomic():
++        if machine.tier == 2:
++            now = timezone.now()
++            if not member.badges.filter(
++                tier=2,
++                active=True,
++                issued_at__lte=now,
++                expires_at__gt=now,
++            ).exists():
++                raise PermissionDenied("A valid Tier-2 badge is required to book this machine.")
+         overlap = Booking.objects.filter(
+             machine=machine,
+             status="active",
