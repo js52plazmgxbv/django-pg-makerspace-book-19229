@@ -10,19 +10,18 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
----------------------------------------------------
-Traceback (most recent call last):
-  File "/repo/verifier/test_booking_rules.py", line 125, in test_sixteen_parallel_posts_yield_one_201_fifteen_409
-    self.assertEqual(results.count(201), 1, f"expected exactly one 201, got {results}")
-AssertionError: 3 != 1 : expected exactly one 201, got [201, 201, 201, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409, 409]
+st):
+  File "/repo/verifier/test_booking_rules.py", line 70, in test_missing_badge_returns_403
+    self.assertEqual(resp.status_code, 403, resp.content)
+AssertionError: 201 != 403 : b'{"id":48,"machine_id":65,"member_id":83,"start_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
 
 ----------------------------------------------------------------------
-Ran 42 tests in 9.787s
+Ran 37 tests in 22.004s
 
-FAILED (failures=16, skipped=2)
+FAILED (failures=15, errors=1)
 Destroying test database for alias 'default'...
 --- STDOUT ---
-Found 42 test(s).
+Found 37 test(s).
 System check identified no issues (0 silenced).
 
 ## Oracle Reference Solution
@@ -33,42 +32,42 @@ System check identified no issues (0 silenced).
 329
 - live_redis_proof:
 0
-total_commands_processed:23
-keyspace_hits:3
+total_commands_processed:131
+keyspace_hits:24
 keyspace_misses:0
 - tail:
-:04:55,866 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:04:55,917 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:04:55,950 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:04:55,991 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:04:56,014 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:04:56,028 WARNING django.request Conflict: /api/v1/bookings/
-..ss
+26-12-31 09:23:58,639 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:23:58,647 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:23:58,656 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:23:58,666 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:23:58,675 WARNING django.request Conflict: /api/v1/bookings/
+..2026-12-31 09:24:02,105 WARNING django.request Forbidden: /api/v1/bookings/
+..
 ----------------------------------------------------------------------
-Ran 42 tests in 11.076s
+Ran 37 tests in 12.709s
 
-OK (skipped=2)
+OK
 Destroying test database for alias 'default'...
 --- STDOUT ---
-Found 42 test(s).
+Found 37 test(s).
 System check identified no issues (0 silenced).
 
 ## Alternative Independent Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-7:05:52,527 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:05:52,534 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:05:52,541 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:05:52,547 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:05:52,556 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 07:05:52,563 WARNING django.request Conflict: /api/v1/bookings/
-..ss
+26-12-31 09:28:13,176 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:28:13,199 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:28:13,220 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:28:13,242 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 09:28:13,255 WARNING django.request Conflict: /api/v1/bookings/
+..2026-12-31 09:28:15,794 WARNING django.request Forbidden: /api/v1/bookings/
+..
 ----------------------------------------------------------------------
-Ran 42 tests in 6.407s
+Ran 37 tests in 10.326s
 
-OK (skipped=2)
+OK
 Destroying test database for alias 'default'...
 --- STDOUT ---
-Found 42 test(s).
+Found 37 test(s).
 System check identified no issues (0 silenced).
