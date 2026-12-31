@@ -10,8 +10,10 @@
 # audit/compliance_scan.txt (secret/PII scan).
 # Usage: verifier/run_matrix.sh [repo-root]
 # Exits 0 only when the whole matrix matches the expected pattern.
-set -u
+set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
+PY="${PYTHON:-${PY:-python3}}"
+export PY
 
 ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 AUDIT="$ROOT/audit"
@@ -32,7 +34,7 @@ run_state() {
     rm -rf "$TMP/work/workspace/staticfiles"
     cd "$TMP/work/workspace"
     for patch in "$@"; do
-        if ! ${PY:-python3} -B "$ROOT/solution/apply_patch.py" "$TMP/work" "$patch" >/dev/null 2>&1; then
+        if ! "$PY" -B "$ROOT/solution/apply_patch.py" "$TMP/work" "$patch" >/dev/null 2>&1; then
             echo "PATCH FAILED TO APPLY: $patch" >> "$AUDIT/${name}_result.txt"
             return 2
         fi
@@ -54,30 +56,30 @@ echo "=== makerspace verification matrix ==="
 echo "repo=$ROOT tmp=$TMP"
 
 # 1. nop: baseline must fail.
-run_state nop
-nop_status=$?
+nop_status=0
+run_state nop || nop_status=$?
 echo "nop exit=$nop_status (expected non-zero)"
 if [ "$nop_status" -eq 0 ]; then echo "MATRIX FAIL: nop passed"; fail=1; fi
 
 # 2. oracle: reference patch must pass.
-run_state oracle "$ROOT/solution/reference.patch"
-oracle_status=$?
+oracle_status=0
+run_state oracle "$ROOT/solution/reference.patch" || oracle_status=$?
 echo "oracle exit=$oracle_status (expected 0)"
 if [ "$oracle_status" -ne 0 ]; then echo "MATRIX FAIL: oracle failed"; fail=1; fi
 
 # 3. alt_impl: second valid implementation must pass.
-run_state alt_impl "$ROOT/solution/alt_impl.patch"
-alt_status=$?
+alt_status=0
+run_state alt_impl "$ROOT/solution/alt_impl.patch" || alt_status=$?
 echo "alt_impl exit=$alt_status (expected 0)"
 if [ "$alt_status" -ne 0 ]; then echo "MATRIX FAIL: alt_impl failed"; fail=1; fi
 
 # 4. negative controls: each must fail, and the log must name the test.
 : > "$AUDIT/negative_controls.txt"
 for control in cooldown-skip ui-only-badge skip-refund-lockout hardcode-consumables legacy-route-break non-atomic-refund; do
+    cstatus=0
     run_state "control_${control}" \
         "$ROOT/solution/reference.patch" \
-        "$ROOT/verifier/negative_controls/${control}.patch"
-    cstatus=$?
+        "$ROOT/verifier/negative_controls/${control}.patch" || cstatus=$?
     {
         echo "=== control: $control ==="
         echo "exit=$cstatus (expected non-zero)"
@@ -95,7 +97,7 @@ done
 # every FK to a natural key (machine name, member email) and sorts
 # the rows. Every seeded business field must match exactly.
 canonical_dump() {
-    ${PY:-python3} -B -c "
+    "$PY" -B -c "
 import os, django, json
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
@@ -121,13 +123,24 @@ cp -r "$ROOT/workspace" "$TMP/seedwork/"
 find "$TMP/seedwork" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
 cd "$TMP/seedwork/workspace"
 rm -f db.sqlite3 test_db.sqlite3
-${PY:-python3} -B manage.py migrate --run-syncdb >/dev/null 2>&1
-${PY:-python3} -B manage.py seed_shop >/dev/null
+"$PY" -B manage.py migrate --run-syncdb >/dev/null 2>&1
+"$PY" -B manage.py seed_shop >/dev/null
 canonical_dump > "$TMP/dump1.json"
-${PY:-python3} -B manage.py seed_shop >/dev/null
+"$PY" -B manage.py seed_shop >/dev/null
 canonical_dump > "$TMP/dump2.json"
-h1=$(${PY:-python3} -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump1.json")
-h2=$(${PY:-python3} -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump2.json")
+for dump in "$TMP/dump1.json" "$TMP/dump2.json"; do
+    if [ ! -s "$dump" ]; then
+        echo "MATRIX FAIL: canonical dump is empty: $dump"
+        exit 1
+    fi
+done
+h1=$("$PY" -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump1.json")
+h2=$("$PY" -B -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "$TMP/dump2.json")
+EMPTY_SHA256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+if [ "$h1" = "$EMPTY_SHA256" ] || [ "$h2" = "$EMPTY_SHA256" ]; then
+    echo "MATRIX FAIL: canonical dump hashed as an empty file"
+    exit 1
+fi
 {
     echo "seed=419229"
     echo "dump1_sha256=$h1"
@@ -142,8 +155,8 @@ echo "seed determinism: $h1 == $h2"
 # The scan script is read only and writes its report into the
 # audit directory through --out-dir; checkpoint runs point the
 # same script at a temporary directory instead.
-${PY:-python3} -B "$ROOT/verifier/compliance_scan.py" --root "$ROOT" --out-dir "$AUDIT" > "$TMP/compliance_stdout.txt" 2>&1
-scan_status=$?
+scan_status=0
+"$PY" -B "$ROOT/verifier/compliance_scan.py" --root "$ROOT" --out-dir "$AUDIT" > "$TMP/compliance_stdout.txt" 2>&1 || scan_status=$?
 cat "$TMP/compliance_stdout.txt"
 if [ "$scan_status" -ne 0 ]; then echo "MATRIX FAIL: compliance scan"; fail=1; fi
 
@@ -152,13 +165,13 @@ if [ "$scan_status" -ne 0 ]; then echo "MATRIX FAIL: compliance scan"; fail=1; f
 # external sha256sum binary. Paths match the historical format:
 # "./relative/path" lines sorted by path.
 write_manifest() {
-    ${PY:-python3} -B - "$ROOT" <<'PYEOF'
+    "$PY" -B - "$ROOT" <<'PYEOF'
 import hashlib
 import sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
-skip_dirs = {".git", "__pycache__", ".venv", "staticfiles"}
+skip_dirs = {".git", "__pycache__", ".venv", "staticfiles", ".ruff_cache"}
 skip_files = {"db.sqlite3", "test_db.sqlite3"}
 lines = []
 for path in sorted(root.rglob("*")):
@@ -179,7 +192,7 @@ PYEOF
 }
 
 check_manifest() {
-    ${PY:-python3} -B - "$ROOT" <<'PYEOF'
+    "$PY" -B - "$ROOT" <<'PYEOF'
 import hashlib
 import sys
 from pathlib import Path
@@ -200,8 +213,8 @@ PYEOF
 # 7. SHA256SUMS over the repo (excluding .git and the sums file itself).
 cd "$ROOT"
 write_manifest > "$TMP/manifest_write.txt" 2>&1
-check_manifest > "$TMP/sha_check.txt" 2>&1
-sha_status=$?
+sha_status=0
+check_manifest > "$TMP/sha_check.txt" 2>&1 || sha_status=$?
 echo "manifest check exit=$sha_status"
 if [ "$sha_status" -ne 0 ]; then echo "MATRIX FAIL: sha256sum check"; fail=1; fi
 
@@ -216,8 +229,8 @@ MATRIX_END=$(date +%s)
 # Regenerate the manifest last so timing.txt is covered as written.
 cd "$ROOT"
 write_manifest > "$TMP/manifest_write_final.txt" 2>&1
-check_manifest > "$TMP/sha_check_final.txt" 2>&1
-sha_final_status=$?
+sha_final_status=0
+check_manifest > "$TMP/sha_check_final.txt" 2>&1 || sha_final_status=$?
 echo "final manifest check exit=$sha_final_status"
 if [ "$sha_final_status" -ne 0 ]; then echo "MATRIX FAIL: final sha256sum check"; fail=1; fi
 if [ "$fail" -eq 0 ]; then

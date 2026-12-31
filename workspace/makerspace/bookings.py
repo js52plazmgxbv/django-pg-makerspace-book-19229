@@ -10,13 +10,9 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Badge, Booking, Machine
+from .models import Booking, Machine
 from .money import format_money, session_charge
 from .presenters import booking_row_with_names
-
-
-class BadgeRequiredError(Exception):
-    """Raised when the member has no valid badge for the machine tier."""
 
 
 class SlotConflictError(Exception):
@@ -47,18 +43,6 @@ def quote_booking(machine, start, end):
             session_charge(machine.hourly_rate, start, end)
         ),
     }
-
-
-def has_valid_badge(member, required_tier, now=None):
-    """Whether the member holds a current badge at the required tier."""
-    now = now or timezone.now()
-    return Badge.objects.filter(
-        member=member,
-        tier__gte=required_tier,
-        active=True,
-        issued_at__lte=now,
-        expires_at__gt=now,
-    ).exists()
 
 
 def member_bookings(member, status=None, limit=50):

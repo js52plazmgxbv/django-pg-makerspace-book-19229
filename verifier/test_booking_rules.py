@@ -41,7 +41,7 @@ class BookingRulesTest(TransactionTestCase):
             name="Member Nobadge", email="nobadge@example.invalid", credits="120.00")
         Badge.objects.create(
             member=self.good, tier=2,
-            issued_at=_ts(2026, 1, 1, 0), expires_at=_ts(2027, 1, 1, 0), active=True)
+            issued_at=_ts(2026, 1, 1, 0), expires_at=_ts(2029, 1, 1, 0), active=True)
         Badge.objects.create(
             member=self.expired, tier=2,
             issued_at=_ts(2026, 1, 1, 0), expires_at=_ts(2026, 2, 1, 0), active=True)

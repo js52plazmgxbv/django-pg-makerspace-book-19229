@@ -91,7 +91,8 @@ The same code runs in two shapes, selected by environment:
   live in the cache backend, and the health endpoint probes both
   the database and the cache. All four services sit on an internal
   backend network. The `api` service bind mounts `./workspace`
-  read only at `/workspace`, so the code it serves is always the
+  read only at `/app`, the image working directory, so the code
+  it serves is always the
   current workspace code, including after an implementation is
   applied. The `verify` service mounts this repository read only
   and runs the Django behavior suite directly with

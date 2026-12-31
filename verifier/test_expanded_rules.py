@@ -37,7 +37,7 @@ class ExpandedRulesTest(TestCase):
         Badge.objects.create(
             member=self.member, tier=2,
             issued_at=datetime(2026, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2027, 6, 1, tzinfo=UTC), active=True,
+            expires_at=datetime(2029, 6, 1, tzinfo=UTC), active=True,
         )
         self.inactive = Member.objects.create(
             name="Member Inactive", email="inactive@example.invalid",
@@ -46,7 +46,7 @@ class ExpandedRulesTest(TestCase):
         Badge.objects.create(
             member=self.inactive, tier=2,
             issued_at=datetime(2026, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2027, 6, 1, tzinfo=UTC), active=False,
+            expires_at=datetime(2029, 6, 1, tzinfo=UTC), active=False,
         )
         self.future = Member.objects.create(
             name="Member Future", email="future@example.invalid",
@@ -203,7 +203,8 @@ class ExpandedRulesTest(TestCase):
         resp = self.client.get("/schedule/")
         self.assertEqual(resp.status_code, 200)
         self.assertIn(b'id="badge-banner"', resp.content)
-        self.assertIn(b"Badge certification required", resp.content)
+        rejected = self._book(self.inactive, self.tier2, _ts(14, 9), _ts(14, 10))
+        self.assertEqual(rejected.status_code, 403, rejected.content)
 
     def test_cancelled_booking_frees_the_slot(self):
         booked = self._book(self.member, self.tier2, _ts(13, 9), _ts(13, 10))

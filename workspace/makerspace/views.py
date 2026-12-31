@@ -224,8 +224,6 @@ def create_booking_api(request):
                         status=status.HTTP_400_BAD_REQUEST)
     try:
         booking = booking_service.create_booking(member, machine, start, end)
-    except booking_service.BadgeRequiredError as exc:
-        return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
     except booking_service.SlotConflictError as exc:
         return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
     except ValueError as exc:

@@ -42,7 +42,7 @@ class ShopConsoleTest(TestCase):
         Badge.objects.create(
             member=self.member, tier=2,
             issued_at=datetime(2026, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2027, 1, 1, tzinfo=UTC), active=True,
+            expires_at=datetime(2029, 1, 1, tzinfo=UTC), active=True,
         )
         self.booking = Booking.objects.create(
             machine=self.cnc, member=self.member,
@@ -283,7 +283,7 @@ class ShopConsoleTest(TestCase):
         badge = self.member.badges.first()
         self.assertGreater(badge.days_remaining(_ts(2, 9)), 300)
         self.assertEqual(
-            badge.days_remaining(datetime(2028, 1, 1, tzinfo=UTC)), 0
+            badge.days_remaining(datetime(2030, 1, 1, tzinfo=UTC)), 0
         )
         upcoming = scheduling.upcoming_sessions(now=_ts(1, 9))
         self.assertEqual(upcoming[0]["machine"], "CNC Mill Console")

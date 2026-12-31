@@ -11,6 +11,7 @@ FAIL: test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTe
 FAIL: test_future_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_future_badge_is_rejected)
 FAIL: test_inactive_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_inactive_badge_is_rejected)
 FAIL: test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403)
+FAIL: test_schedule_page_has_badge_banner_element (verifier.test_expanded_rules.ExpandedRulesTest.test_schedule_page_has_badge_banner_element)
 
 === control: skip-refund-lockout ===
 exit=1 (expected non-zero)

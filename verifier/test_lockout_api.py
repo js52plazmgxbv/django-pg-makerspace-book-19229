@@ -34,7 +34,7 @@ class LockoutApiTest(TestCase):
             name="Member Lock", email="lock@example.invalid", credits="120.00")
         Badge.objects.create(
             member=self.member, tier=2,
-            issued_at=_ts(2026, 1, 1, 0), expires_at=_ts(2027, 1, 1, 0), active=True)
+            issued_at=_ts(2026, 1, 1, 0), expires_at=_ts(2029, 1, 1, 0), active=True)
         self.bookings = []
         for day_hour in [(9, 10), (11, 12), (13, 14)]:
             start = _ts(2026, 3, 4, day_hour[0])

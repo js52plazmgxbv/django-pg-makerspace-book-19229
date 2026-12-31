@@ -61,7 +61,7 @@ class ScheduleUiTest(StaticLiveServerTestCase):
         Badge.objects.create(
             member=self.good, tier=2,
             issued_at=datetime(2026, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2027, 1, 1, tzinfo=UTC), active=True)
+            expires_at=datetime(2029, 1, 1, tzinfo=UTC), active=True)
 
     def _ui(self, fn):
         status, payload = _run_in_worker(fn)

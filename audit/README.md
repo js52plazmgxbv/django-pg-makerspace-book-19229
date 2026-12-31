@@ -1,7 +1,7 @@
 # Audit artifacts
 
 Every log in this directory is the output of a command that was
-actually run in the sandbox on 2026-12-30 for the version 3.0.0
+actually run in the sandbox on 2026-12-31 for the version 3.0.0
 tree. The matrix that produced them is `verifier/run_matrix.sh`;
 re-running it regenerates the logs, the seed hashes, the
 compliance scan, and the checksum manifest. Each state runs in a
@@ -19,17 +19,17 @@ suite passed against Postgres.
 
 - `nop_result.txt`: verifier run against the starting workspace
   with no patch applied. Expected result: FAIL. Actual:
-  FAILED (failures=15, errors=2), Ran 42 tests in 7.607s. The
+  FAILED (failures=15, errors=2), Ran 42 tests in 7.619s. The
   failures cover the badge gate, cooldown exclusion, consumable
   totals, and lockout settlement checks, while the shop console
   tests pass on the starting code.
 - `oracle_result.txt`: verifier run after applying
   `solution/reference.patch`. Expected result: PASS. Actual: OK,
-  Ran 42 tests in 2.787s, exit 0, including both Playwright UI
+  Ran 42 tests in 2.665s, exit 0, including both Playwright UI
   tests running in a real Chromium browser.
 - `alt_impl_result.txt`: verifier run after applying
   `solution/alt_impl.patch` to the starting workspace. Expected
-  result: PASS. Actual: OK, Ran 42 tests in 2.731s, exit 0.
+  result: PASS. Actual: OK, Ran 42 tests in 2.656s, exit 0.
 - `control_cooldown-skip.txt`, `control_ui-only-badge.txt`,
   `control_skip-refund-lockout.txt`, `control_hardcode-consumables.txt`,
   `control_legacy-route-break.txt`, `control_non-atomic-refund.txt`:

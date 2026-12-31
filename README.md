@@ -47,8 +47,8 @@ while keeping the legacy machine catalog routes intact.
   reaches `db` (Postgres 16, through the pinned pg8000 driver and
   django-pg8000 backend) and `cache` (Redis 7, through the pinned
   redis client; sessions and the health probe use it), and bind
-  mounts `./workspace` read only at `/workspace` so it always
-  serves the current workspace code. `verify` mounts the
+  mounts `./workspace` read only at `/app`, the image working
+  directory, so it always serves the current workspace code. `verify` mounts the
   repository read only and runs the full behavior suite directly
   with `manage.py test` against the current mounted code, on the
   real Postgres and Redis services, applying no patch itself.

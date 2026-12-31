@@ -1,8 +1,8 @@
-diff --git a/workspace/makerspace/bookings.py b/makerspace/bookings.py
-index a843d7b..b0735bd 100644
+diff --git a/workspace/makerspace/bookings.py b/workspace/makerspace/bookings.py
+index ea7c11c..4a8f94e 100644
 --- a/workspace/makerspace/bookings.py
 +++ b/workspace/makerspace/bookings.py
-@@ -5,9 +5,12 @@ records the interval the machine is spoken for. Staff read the same
+@@ -5,16 +5,23 @@ records the interval the machine is spoken for. Staff read the same
  rows back through the schedule page, the agenda endpoint, and the
  member activity report, so creation keeps its bookkeeping in this
  one module."""
@@ -14,8 +14,39 @@ index a843d7b..b0735bd 100644
 +from django.db.models import F
  from django.utils import timezone
  
- from .models import Badge, Booking, Machine
-@@ -85,33 +88,72 @@ def machine_bookings(machine, status="active", limit=50):
+-from .models import Booking, Machine
++from .models import Badge, Booking, Machine
+ from .money import format_money, session_charge
+ from .presenters import booking_row_with_names
+ 
+ 
++class BadgeRequiredError(Exception):
++    """Raised when the member has no valid badge for the machine tier."""
++
++
+ class SlotConflictError(Exception):
+     """Raised when the requested slot overlaps a blocked interval."""
+ 
+@@ -45,6 +52,18 @@ def quote_booking(machine, start, end):
+     }
+ 
+ 
++def has_valid_badge(member, required_tier, now=None):
++    """Whether the member holds a current badge at the required tier."""
++    now = now or timezone.now()
++    return Badge.objects.filter(
++        member=member,
++        tier__gte=required_tier,
++        active=True,
++        issued_at__lte=now,
++        expires_at__gt=now,
++    ).exists()
++
++
+ def member_bookings(member, status=None, limit=50):
+     """Recent bookings for one member, newest session first."""
+     rows = (
+@@ -69,33 +88,72 @@ def machine_bookings(machine, status="active", limit=50):
      return [booking_row_with_names(booking) for booking in rows[:limit]]
  
  
@@ -111,7 +142,7 @@ index a843d7b..b0735bd 100644
  
  
  def cancel_booking(booking):
-diff --git a/workspace/makerspace/lockouts.py b/makerspace/lockouts.py
+diff --git a/workspace/makerspace/lockouts.py b/workspace/makerspace/lockouts.py
 index 8e09db3..1fb46fb 100644
 --- a/workspace/makerspace/lockouts.py
 +++ b/workspace/makerspace/lockouts.py
@@ -186,7 +217,7 @@ index 8e09db3..1fb46fb 100644
 +            )
 +            refunded += amount
 +        return lockout, displaced, refunded
-diff --git a/workspace/makerspace/migrations/0002_booking_trigger.py b/makerspace/migrations/0002_booking_trigger.py
+diff --git a/workspace/makerspace/migrations/0002_booking_trigger.py b/workspace/makerspace/migrations/0002_booking_trigger.py
 new file mode 100644
 index 0000000..2e7f72a
 --- /dev/null
@@ -274,7 +305,7 @@ index 0000000..2e7f72a
 +    operations = [
 +        migrations.RunPython(install_guard, remove_guard),
 +    ]
-diff --git a/workspace/makerspace/templates/makerspace/schedule.html b/makerspace/templates/makerspace/schedule.html
+diff --git a/workspace/makerspace/templates/makerspace/schedule.html b/workspace/makerspace/templates/makerspace/schedule.html
 index 539c3cb..39858de 100644
 --- a/workspace/makerspace/templates/makerspace/schedule.html
 +++ b/workspace/makerspace/templates/makerspace/schedule.html
@@ -341,8 +372,8 @@ index 539c3cb..39858de 100644
 +
 +    form.addEventListener("submit", submitBooking);
    </script>{% endblock %}
-diff --git a/workspace/makerspace/views.py b/makerspace/views.py
-index 6f6118a..60c5ef3 100644
+diff --git a/workspace/makerspace/views.py b/workspace/makerspace/views.py
+index e2a5e32..60c5ef3 100644
 --- a/workspace/makerspace/views.py
 +++ b/workspace/makerspace/views.py
 @@ -7,6 +7,7 @@ Booking and maintenance writes go through their service modules so
@@ -353,7 +384,16 @@ index 6f6118a..60c5ef3 100644
  from django.http import HttpResponse
  from django.shortcuts import get_object_or_404, render
  from django.utils import timezone
-@@ -319,24 +320,32 @@ def lockout_list_api(request):
+@@ -224,6 +225,8 @@ def create_booking_api(request):
+                         status=status.HTTP_400_BAD_REQUEST)
+     try:
+         booking = booking_service.create_booking(member, machine, start, end)
++    except booking_service.BadgeRequiredError as exc:
++        return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+     except booking_service.SlotConflictError as exc:
+         return Response({"error": str(exc)}, status=status.HTTP_409_CONFLICT)
+     except ValueError as exc:
+@@ -317,24 +320,32 @@ def lockout_list_api(request):
  
  @api_view(["POST"])
  def add_consumables_api(request, booking_id):

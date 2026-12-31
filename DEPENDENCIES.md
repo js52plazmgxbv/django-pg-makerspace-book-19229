@@ -62,9 +62,9 @@ python -m playwright install chromium
 After that setup, the offline commands run with no network: the
 verifier runs against SQLite in the sandbox, and the checksum
 manifest covers the shipped files only. The container run
-(docker compose up --build) pulls the pinned images above and
-needs Docker, which the sandbox used to build this task does not
-have, so no container timing is claimed in this repository. In
+(docker compose up --build) pulls the pinned images above. In
 the compose stack the api, db, cache, and verify services share
-an internal backend network; verify probes the other three
-containers and runs the behavior suite against Postgres.
+an internal backend network; api bind mounts the current
+workspace read only at /app, and verify runs the behavior suite
+directly with manage.py test against the current mounted code
+on the real Postgres and Redis services.

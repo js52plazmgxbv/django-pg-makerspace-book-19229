@@ -29,7 +29,7 @@ services:
       REDIS_URL: redis://cache:6379/0
       STATIC_ROOT: /tmp/staticfiles
     volumes:
-      - ./workspace:/workspace:ro
+      - ./workspace:/app:ro
     ports:
       - "8000:8000"
     depends_on:
