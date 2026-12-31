@@ -138,17 +138,20 @@ sh checkpoints/m1-badge-gate/verify.sh
 
 ## Environment notes (read before claiming a result)
 
-The executed test evidence in `audit/` was produced offline
-against SQLite. The database level exclusion is a deliberate
-no-op on SQLite, and the per-machine in-process lock in
-`bookings.py` carries the concurrency guarantee there. The live
-acceptance path is the compose stack: `docker compose run --rm
-verify` runs the behavior suite directly with `manage.py test`
-against the current mounted code on the real Postgres and Redis
-services, with the api service serving that same mounted code,
-and exits non-zero unless every test passes. The Playwright UI
-test runs for real when Chromium is installed and skips itself
-with an explicit reason when it is not.
+Evidence in `audit/` comes in two kinds. `live_compose_proof.txt`
+and the `model_trial_*` files are real Postgres 16 plus Redis
+Docker Compose evidence: live multi-container acceptance and an
+isolated blind model trial with API metered token counts.
+`verifier/run_matrix.sh` produces the local comparison matrix
+logs (starting workspace, both implementations, negative
+controls, seed hashes, compliance scan, checksum manifest). The
+live acceptance path is the compose stack: `docker compose run
+--rm verify` runs the behavior suite directly with
+`manage.py test` against the current mounted code on the real
+Postgres and Redis services, with the api service serving that
+same mounted code, and exits non-zero unless every test passes.
+The Playwright UI test runs for real when Chromium is installed
+and skips itself with an explicit reason when it is not.
 
 ## What good looks like
 

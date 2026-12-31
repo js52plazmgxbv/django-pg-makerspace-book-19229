@@ -92,17 +92,18 @@ docker compose run --rm verify
 
 ## Environment note
 
-The executed evidence in `audit/` was produced offline against
-SQLite. The database level exclusion is a deliberate no-op on
-SQLite, and the per-machine in-process lock in `bookings.py`
-carries the concurrency guarantee there. The live acceptance
-path is the compose stack, whose verify service runs the same
-behavior suite directly with `manage.py test` against the
-current mounted code on the real Postgres and Redis services,
-while the api service serves that same mounted code through its
-read only workspace bind mount. The Playwright UI test runs for
-real when Chromium is installed and skips itself with an
-explicit reason when it is not.
+Evidence in `audit/` comes in two kinds. `live_compose_proof.txt`
+and the `model_trial_*` files are real Postgres 16 plus Redis
+Docker Compose evidence: live multi-container acceptance and an
+isolated blind model trial with API metered token counts.
+`verifier/run_matrix.sh` produces the local comparison matrix
+logs. The live acceptance path is the compose stack, whose
+verify service runs the behavior suite directly with
+`manage.py test` against the current mounted code on the real
+Postgres and Redis services, while the api service serves that
+same mounted code through its read only workspace bind mount.
+The Playwright UI test runs for real when Chromium is installed
+and skips itself with an explicit reason when it is not.
 
 ## License
 

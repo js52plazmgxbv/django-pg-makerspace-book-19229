@@ -98,28 +98,47 @@ class LockoutApiTest(TestCase):
             {row.payload["lockout_id"] for row in refunded}, {data["id"]})
 
     def test_lockout_atomic_rollback_on_outbox_failure(self):
+        # Fault injection stays at the documented surface: the HTTP
+        # lockout endpoint plus the Outbox model layer. Where the
+        # implementation keeps its logic is its own business.
         from unittest.mock import patch
 
-        from makerspace import lockouts as lockout_service
+        from django.db.models.signals import pre_save
+
         from makerspace.models import Lockout
 
         before = self.member.credits
-        calls = {"n": 0}
-        real_create = Outbox.objects.create
+        saves = {"n": 0}
 
-        def flaky(*args, **kwargs):
-            calls["n"] += 1
-            if calls["n"] >= 2:
+        def fail_second_outbox_save(sender, instance, **kwargs):
+            saves["n"] += 1
+            if saves["n"] >= 2:
                 raise RuntimeError("outbox write failed")
-            return real_create(*args, **kwargs)
 
-        with patch("makerspace.lockouts.Outbox.objects.create", side_effect=flaky):
-            with self.assertRaises(RuntimeError):
-                lockout_service.apply_lockout(
-                    self.machine, _ts(2026, 3, 4, 8), _ts(2026, 3, 4, 15),
-                    reason="Laser tube replacement", supervisor="Supervisor One",
+        def fail_bulk_create(*args, **kwargs):
+            raise RuntimeError("outbox write failed")
+
+        self.client.raise_request_exception = False
+        pre_save.connect(fail_second_outbox_save, sender=Outbox,
+                         dispatch_uid="lockout-rollback-probe")
+        try:
+            with patch.object(Outbox.objects, "bulk_create",
+                              side_effect=fail_bulk_create):
+                resp = self.client.post(
+                    "/api/v1/lockouts/",
+                    {
+                        "machine_id": self.machine.id,
+                        "start_ts": _ts(2026, 3, 4, 8).isoformat(),
+                        "end_ts": _ts(2026, 3, 4, 15).isoformat(),
+                        "reason": "Laser tube replacement",
+                        "supervisor": "Supervisor One",
+                    },
+                    format="json",
                 )
-        self.assertEqual(calls["n"], 2)
+        finally:
+            pre_save.disconnect(fail_second_outbox_save, sender=Outbox,
+                                dispatch_uid="lockout-rollback-probe")
+        self.assertEqual(resp.status_code, 500, resp.content)
         for booking in self.bookings:
             booking.refresh_from_db()
             self.assertEqual(booking.status, "active")

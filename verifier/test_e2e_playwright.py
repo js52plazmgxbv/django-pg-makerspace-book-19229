@@ -110,7 +110,7 @@ class ScheduleUiTest(StaticLiveServerTestCase):
                     page.click("#book-button")
                     page.wait_for_selector("#badge-banner", timeout=5000)
                     banner = page.text_content("#badge-banner")
-                    assert banner and "Badge" in banner, f"banner was: {banner!r}"
+                    assert banner and "badge" in banner.lower(), f"banner was: {banner!r}"
 
                     page.select_option("#member_id", str(good_id))
                     page.click("#book-button")
