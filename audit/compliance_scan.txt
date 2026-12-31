@@ -1,4 +1,4 @@
-scan date: 2026-12-31T06:38:22Z
+scan date: 2026-12-31T07:11:57Z
 --- secret patterns (expect 0 hits) ---
 0 hits
 --- real email / personal data (expect only example.invalid fixtures) ---

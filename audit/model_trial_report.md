@@ -12,7 +12,7 @@ This trial ran an independent external AI model (`gpt-6.3-astra` via OpenAI Code
 | 2 | blind_model_attempt_m2-cooldown-slots | gpt-6.3-astra | 20494 / 93 | 8.836 s | edited 0 file(s) |
 | 3 | blind_model_attempt_m3-lockout-refunds | gpt-6.3-astra | 19524 / 51 | 5.858 s | edited 0 file(s) |
 | 4 | blind_model_attempt_m4-materials-and-catalog | gpt-6.3-astra | 18747 / 61 | 5.629 s | edited 0 file(s) |
-| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 52.711 s | exit 1; Found 42 test(s). / System check identified no issues (0 silenced). |
+| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 38.225 s | exit 1; Found 42 test(s). / System check identified no issues (0 silenced). |
 
 ## Calibration Summary
 
