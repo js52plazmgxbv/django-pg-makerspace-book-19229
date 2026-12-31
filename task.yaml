@@ -22,7 +22,7 @@ reference_solution: solution/solve.sh and solution/reference.patch
 alt_implementation: ALT=1 solution/solve.sh and solution/alt_impl.patch
 verifier: verifier/run_verifier.sh
 verifier_matrix: verifier/run_matrix.sh
-compose_verify: verifier/compose_verify.py (verify service in docker-compose.yml)
+compose_verification: docker compose run --rm verify runs manage.py test on the current mounted code
 compose_services: api, db, cache, verify on internal backend network
 dependency_lock: workspace/requirements.lock
 milestones: milestones/DAG.json

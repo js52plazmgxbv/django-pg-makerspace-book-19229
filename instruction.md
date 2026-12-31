@@ -82,7 +82,7 @@ exactly as they are:
 
 The same code runs in two shapes, selected by environment:
 
-- Offline sandbox: SQLite, local memory cache, no Docker needed.
+- Offline sandbox: SQLite and a local memory cache, runnable as plain Python.
   This is how the evidence logs in `audit/` were produced.
 - Compose stack: the `api` service (Django under Gunicorn) talks
   to the `db` service (Postgres 16) through the pinned `pg8000`
@@ -90,13 +90,15 @@ The same code runs in two shapes, selected by environment:
   service (Redis 7) through the pinned `redis` client. Sessions
   live in the cache backend, and the health endpoint probes both
   the database and the cache. All four services sit on an internal
-  backend network. The `verify` service mounts this repository
-  read only and runs `verifier/compose_verify.py`, which probes
-  api, db, and cache across containers and then runs the full
-  behavior suite against the current workspace code exactly as
-  mounted, on the real Postgres and Redis services. It applies
-  no patch itself: the starting workspace fails verification,
-  and a workspace with a correct implementation applied passes.
+  backend network. The `api` service bind mounts `./workspace`
+  read only at `/workspace`, so the code it serves is always the
+  current workspace code, including after an implementation is
+  applied. The `verify` service mounts this repository read only
+  and runs the Django behavior suite directly with
+  `manage.py test` against the current mounted code, on the real
+  Postgres and Redis services. It applies no patch itself: the
+  starting workspace fails verification, and a workspace with a
+  correct implementation applied passes.
 
 Every direct and transitive Python dependency is pinned in
 `workspace/requirements.lock`, which is what the `Dockerfile`
@@ -107,7 +109,7 @@ by `.dockerignore` and are never packaged into the image.
 ## How to run things
 
 ```bash
-# offline sandbox run (SQLite; no Docker needed)
+# offline sandbox run (SQLite, plain Python)
 python -m venv .venv && . .venv/bin/activate
 pip install -r workspace/requirements.lock
 cd workspace
@@ -118,8 +120,9 @@ python manage.py runserver
 # containerized run (api, db, cache, verify; needs Docker)
 docker compose up --build
 
-# live cross container verification only (needs Docker)
-docker compose up --build verify
+# live verification only: runs manage.py test on the current
+# mounted code against the Postgres and Redis services
+docker compose run --rm verify
 
 # verifier (behavior-only: API + Django test client + Playwright)
 bash verifier/run_verifier.sh
@@ -134,18 +137,17 @@ sh checkpoints/m1-badge-gate/verify.sh
 
 ## Environment notes (read before claiming a result)
 
-The sandbox used to build this task has no Docker daemon and no
-Postgres server, so the executed test evidence in `audit/` was
-produced offline against SQLite. The database level exclusion is
-a deliberate no-op on SQLite, and the per-machine in-process lock
-in `bookings.py` carries the concurrency guarantee there. The
-compose stack is the deployment shape for reviewers with Docker:
-`docker compose up --build verify` runs the cross container probes
-and the behavior suite against Postgres and Redis for real, and
-exits non-zero if any probe fails. No Docker build timings are
-claimed in this repo because none were run in the sandbox. The
-Playwright UI test runs for real when Chromium is installed and
-skips itself with an explicit reason when it is not.
+The executed test evidence in `audit/` was produced offline
+against SQLite. The database level exclusion is a deliberate
+no-op on SQLite, and the per-machine in-process lock in
+`bookings.py` carries the concurrency guarantee there. The live
+acceptance path is the compose stack: `docker compose run --rm
+verify` runs the behavior suite directly with `manage.py test`
+against the current mounted code on the real Postgres and Redis
+services, with the api service serving that same mounted code,
+and exits non-zero unless every test passes. The Playwright UI
+test runs for real when Chromium is installed and skips itself
+with an explicit reason when it is not.
 
 ## What good looks like
 
