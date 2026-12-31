@@ -49,8 +49,9 @@ while keeping the legacy machine catalog routes intact.
   django-pg8000 backend) and `cache` (Redis 7, through the pinned
   redis client; sessions and the health probe use it). `verify`
   mounts the repository read only and runs the cross container
-  probes plus the behavior suite against the real Postgres
-  service. The image is built from `workspace/requirements.lock`
+  probes plus the full behavior suite against the current
+  workspace code as mounted, on the real Postgres and Redis
+  services, applying no patch itself. The image is built from `workspace/requirements.lock`
   and contains only `workspace/`; verifier, solution, checkpoint,
   milestone, and audit material is excluded by `.dockerignore`.
   All pinned dependencies are permissive (zero copyleft); see

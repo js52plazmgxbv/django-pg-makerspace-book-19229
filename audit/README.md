@@ -11,11 +11,13 @@ daemon, so these logs are the offline SQLite evidence; the live
 cross container check is the compose verify service
 (`verifier/compose_verify.py`). That script was also run end to
 end in the sandbox against a real local Postgres 16 server, a
-Redis protocol server over TCP, and the api under Gunicorn: all
-api, db, and cache probes passed, including a live table write
-in Postgres and write commands in Redis, the starting workspace
-failed its subset, and the full 42 test suite passed against
-Postgres for both implementations.
+Redis protocol server over TCP, and the api under Gunicorn, in
+each of the three code states the external grader uses: the
+starting workspace returned non-zero, and with each correct
+implementation applied it returned 0, with all api, db, and
+cache probes passing, including a live table write in Postgres
+and write commands in Redis, and the full 42 test suite passing
+against Postgres.
 
 - `nop_result.txt`: verifier run against the starting workspace
   with no patch applied. Expected result: FAIL. Actual:

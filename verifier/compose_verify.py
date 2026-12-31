@@ -1,34 +1,39 @@
 """Live compose verification for the makerspace booking task.
 
 Run by the verify service in docker-compose.yml on the internal
-backend network. It proves the stack works across containers:
+backend network. It judges the current mounted workspace exactly
+as it stands, which is the external grading contract: the
+starting workspace must fail, and a workspace where a correct
+implementation has been applied must pass. This script never
+applies a patch and never asserts a baseline failure itself;
+the full local matrix lives in verifier/run_matrix.sh.
+
+Checks, all against the live stack:
 
 1. The api container answers its health endpoint (which itself
    probes the database and the cache), the legacy machine catalog
    API, and the legacy catalog page over HTTP.
-2. The db container answers a direct pg8000 query and holds the
-   seeded catalog rows.
-3. The cache container answers a Redis ping and a set/get round
-   trip through the pinned redis client.
-4. In a scratch copy of the mounted repository, the starting
-   workspace fails the badge and consumable behavior tests, then
-   the reference patch is applied and the full behavior suite
-   passes against the real Postgres service (Django creates its
-   test database there; the seeded api database is not touched).
+2. The db container answers direct pg8000 queries, holds the
+   seeded catalog rows, and accepts a live table write that is
+   read back and dropped.
+3. The cache container answers a Redis ping plus SET, GET, and
+   INCR write commands through the pinned redis client.
+4. The full Django behavior suite runs against the current
+   workspace code with the live Postgres and Redis services
+   (Django creates its test database in Postgres; the seeded
+   api database is not touched).
 
-Probes whose environment is not configured are reported as
-skipped, which keeps the same script runnable offline against
-SQLite for the scratch copy phase. In compose every probe is
-configured, so nothing is skipped there. The mounted repository
-is read only; all writes go to a temporary directory.
+Exit code is 0 only when every configured probe and the full
+behavior suite pass. Probes whose environment is not configured
+are reported as skipped, which keeps the same script runnable
+offline against SQLite; in compose every probe is configured,
+so nothing is skipped there.
 """
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -159,42 +164,23 @@ def run_tests(work_root, labels):
     return proc.returncode
 
 
-def probe_scratch(repo):
-    tmp = Path(tempfile.mkdtemp(prefix="compose-verify-"))
-    try:
-        work = tmp / "repo"
-        work.mkdir()
-        for name in ["workspace", "verifier", "solution"]:
-            shutil.copytree(repo / name, work / name,
-                            ignore=shutil.ignore_patterns(
-                                "__pycache__", "*.pyc", "db.sqlite3",
-                                "test_db.sqlite3", "staticfiles"))
-        nop_labels = [
-            "verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403",
-            "verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api",
-        ]
-        code = run_tests(work, nop_labels)
-        check("starting workspace fails badge and consumable tests", code != 0,
-              f"exit={code}")
-        env = dict(os.environ)
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        proc = subprocess.run(
-            [sys.executable, "-B", str(work / "solution" / "apply_patch.py"),
-             str(work), str(work / "solution" / "reference.patch")],
-            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        if not check("reference patch applies in scratch copy", proc.returncode == 0,
-                     proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""):
-            return
-        code = run_tests(work, [
-            "verifier.test_booking_rules",
-            "verifier.test_lockout_api",
-            "verifier.test_e2e_playwright",
-            "verifier.test_shop_console",
-            "verifier.test_expanded_rules",
-        ])
-        check("full behavior suite passes in scratch copy", code == 0, f"exit={code}")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def probe_current_workspace(repo):
+    """Run the full behavior suite against the workspace as mounted.
+
+    No patch is applied and no copy is made: the code under test
+    is the current state of repo/workspace, so an unimplemented
+    baseline fails here and an applied correct implementation
+    passes.
+    """
+    code = run_tests(repo, [
+        "verifier.test_booking_rules",
+        "verifier.test_lockout_api",
+        "verifier.test_e2e_playwright",
+        "verifier.test_shop_console",
+        "verifier.test_expanded_rules",
+    ])
+    check("full behavior suite passes on current workspace", code == 0,
+          f"exit={code}")
 
 
 def main():
@@ -206,7 +192,7 @@ def main():
     probe_api(os.environ.get("API_BASE_URL", "").rstrip("/"))
     probe_db()
     probe_cache()
-    probe_scratch(repo)
+    probe_current_workspace(repo)
     if FAILURES:
         print("COMPOSE VERIFY FAILED: " + ", ".join(FAILURES), flush=True)
         return 1

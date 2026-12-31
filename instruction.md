@@ -92,8 +92,11 @@ The same code runs in two shapes, selected by environment:
   the database and the cache. All four services sit on an internal
   backend network. The `verify` service mounts this repository
   read only and runs `verifier/compose_verify.py`, which probes
-  api, db, and cache across containers and then runs the behavior
-  suite in a scratch copy against the real Postgres service.
+  api, db, and cache across containers and then runs the full
+  behavior suite against the current workspace code exactly as
+  mounted, on the real Postgres and Redis services. It applies
+  no patch itself: the starting workspace fails verification,
+  and a workspace with a correct implementation applied passes.
 
 Every direct and transitive Python dependency is pinned in
 `workspace/requirements.lock`, which is what the `Dockerfile`
