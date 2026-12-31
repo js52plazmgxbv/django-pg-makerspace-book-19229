@@ -175,7 +175,7 @@
    "role": "container base image, api and verify services",
    "source": "https://hub.docker.com/_/python",
    "spdx": "PSF-2.0",
-   "version": "3.12-slim"
+   "version": "3.12-slim-bookworm"
   }
  ],
  "generated": "2026-12-30",

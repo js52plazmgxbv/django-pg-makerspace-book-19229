@@ -23,17 +23,17 @@ applied the full suite passed against Postgres.
 
 - `nop_result.txt`: verifier run against the starting workspace
   with no patch applied. Expected result: FAIL. Actual:
-  FAILED (failures=16, errors=1), Ran 37 tests in 11.907s. The
+  FAILED (failures=16, errors=1), Ran 37 tests in 10.857s. The
   failures cover the badge gate, cooldown exclusion, consumable
   totals, and lockout settlement checks, while the shop console
   tests pass on the starting code.
 - `oracle_result.txt`: verifier run after applying
   `solution/reference.patch`. Expected result: PASS. Actual: OK,
-  Ran 37 tests in 3.175s, exit 0, including both Playwright UI
+  Ran 37 tests in 2.783s, exit 0, including both Playwright UI
   tests running in a real Chromium browser.
 - `alt_impl_result.txt`: verifier run after applying
   `solution/alt_impl.patch` to the starting workspace. Expected
-  result: PASS. Actual: OK, Ran 37 tests in 2.746s, exit 0.
+  result: PASS. Actual: OK, Ran 37 tests in 2.704s, exit 0.
 - `control_cooldown-skip.txt`, `control_ui-only-badge.txt`,
   `control_skip-refund-lockout.txt`, `control_hardcode-consumables.txt`,
   `control_legacy-route-break.txt`, `control_non-atomic-refund.txt`:

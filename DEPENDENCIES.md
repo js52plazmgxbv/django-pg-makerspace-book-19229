@@ -12,7 +12,7 @@ service is needed. All fixtures are synthetic.
 
 | Name | Version | License | Used for |
 | --- | --- | --- | --- |
-| Python | 3.12 | PSF-2.0 | Language runtime, Dockerfile base python:3.12-slim |
+| Python | 3.12 | PSF-2.0 | Language runtime, Dockerfile base python:3.12-slim-bookworm |
 | Django | 5.1.4 | BSD-3-Clause | Web framework, workspace/config |
 | djangorestframework | 3.15.2 | BSD-3-Clause | API views in workspace/makerspace/views.py |
 | whitenoise | 6.8.2 | MIT | Static files in the Django container |
