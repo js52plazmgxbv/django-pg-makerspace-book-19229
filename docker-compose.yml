@@ -1,6 +1,8 @@
 services:
   api:
-    build: .
+    build:
+      context: .
+      target: runtime
     command:
       - sh
       - -c
@@ -64,7 +66,7 @@ services:
       - backend
 
   cache:
-    image: redis:7-alpine
+    image: redis:7.2.4-alpine
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - makerspace_redisdata:/data
@@ -77,7 +79,9 @@ services:
       - backend
 
   verify:
-    build: .
+    build:
+      context: .
+      target: verify
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
       DB_ENGINE: postgres
@@ -88,6 +92,7 @@ services:
       POSTGRES_PORT: "5432"
       REDIS_URL: redis://cache:6379/0
       PYTHONPATH: /repo:/repo/workspace
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     working_dir: /repo/workspace
     volumes:
       - .:/repo:ro

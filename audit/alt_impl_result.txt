@@ -1,6 +1,6 @@
-Creating test database for alias 'default' ('/tmp/makerspace-matrix.ua0mml/work/workspace/test_db.sqlite3')...
-Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.ua0mml/work/workspace/test_db.sqlite3')...
-Found 42 test(s).
+Creating test database for alias 'default' ('/tmp/makerspace-matrix.H8w4dG/work/workspace/test_db.sqlite3')...
+Destroying old test database for alias 'default' ('/tmp/makerspace-matrix.H8w4dG/work/workspace/test_db.sqlite3')...
+Found 37 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, contenttypes, makerspace, sessions
@@ -29,9 +29,9 @@ Running migrations:
   Applying makerspace.0002_booking_trigger... OK
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
-test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... /home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.ua0mml/work/workspace/staticfiles/
+test_lockout_atomic_rollback_on_outbox_failure (verifier.test_lockout_api.LockoutApiTest.test_lockout_atomic_rollback_on_outbox_failure) ... /home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/makerspace-matrix.H8w4dG/work/workspace/staticfiles/
   mw_instance = middleware(adapted_handler)
-2026-12-31 06:37:39,957 ERROR django.request Internal Server Error: /api/v1/lockouts/
+2026-12-31 07:26:30,736 ERROR django.request Internal Server Error: /api/v1/lockouts/
 Traceback (most recent call last):
   File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
     response = get_response(request)
@@ -58,10 +58,10 @@ Traceback (most recent call last):
   File "/home/hatch/work/venv19229/lib/python3.12/site-packages/rest_framework/decorators.py", line 50, in handler
     return func(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/makerspace-matrix.ua0mml/work/workspace/makerspace/views.py", line 285, in create_lockout_api
+  File "/tmp/makerspace-matrix.H8w4dG/work/workspace/makerspace/views.py", line 285, in create_lockout_api
     lockout, affected, total_refund = lockout_service.apply_lockout(
                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/makerspace-matrix.ua0mml/work/workspace/makerspace/lockouts.py", line 98, in apply_lockout
+  File "/tmp/makerspace-matrix.H8w4dG/work/workspace/makerspace/lockouts.py", line 98, in apply_lockout
     Outbox.objects.create(
   File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
     return getattr(self.get_queryset(), name)(*args, **kwargs)
@@ -75,88 +75,83 @@ Traceback (most recent call last):
   File "/home/hatch/work/venv19229/lib/python3.12/site-packages/django/dispatch/dispatcher.py", line 189, in send
     response = receiver(signal=self, sender=sender, **named)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/makerspace-matrix.ua0mml/work/verifier/test_lockout_api.py", line 116, in fail_second_outbox_save
+  File "/tmp/makerspace-matrix.H8w4dG/work/verifier/test_lockout_api.py", line 116, in fail_second_outbox_save
     raise RuntimeError("outbox write failed")
 RuntimeError: outbox write failed
 ok
 test_lockout_refunds_exact_and_writes_one_outbox_row_each (verifier.test_lockout_api.LockoutApiTest.test_lockout_refunds_exact_and_writes_one_outbox_row_each) ... ok
 test_lockout_with_no_overlap_cancels_nothing (verifier.test_lockout_api.LockoutApiTest.test_lockout_with_no_overlap_cancels_nothing) ... ok
-test_agenda_reports_free_gaps (verifier.test_shop_console.ShopConsoleTest.test_agenda_reports_free_gaps) ... 2026-12-31 06:37:40,034 WARNING django.request Bad Request: /api/v1/agenda/
+test_agenda_reports_free_gaps (verifier.test_shop_console.ShopConsoleTest.test_agenda_reports_free_gaps) ... 2026-12-31 07:26:30,786 WARNING django.request Bad Request: /api/v1/agenda/
 ok
-test_booking_duration_and_totals (verifier.test_shop_console.ShopConsoleTest.test_booking_duration_and_totals) ... ok
-test_booking_quote_and_list (verifier.test_shop_console.ShopConsoleTest.test_booking_quote_and_list) ... 2026-12-31 06:37:40,077 WARNING django.request Bad Request: /api/v1/bookings/quote/
+test_booking_quote_and_list (verifier.test_shop_console.ShopConsoleTest.test_booking_quote_and_list) ... 2026-12-31 07:26:30,795 WARNING django.request Bad Request: /api/v1/bookings/quote/
 ok
-test_catalog_endpoint_groups_and_filters (verifier.test_shop_console.ShopConsoleTest.test_catalog_endpoint_groups_and_filters) ... 2026-12-31 06:37:40,105 WARNING django.request Bad Request: /api/v1/catalog/
+test_catalog_endpoint_groups_and_filters (verifier.test_shop_console.ShopConsoleTest.test_catalog_endpoint_groups_and_filters) ... 2026-12-31 07:26:30,810 WARNING django.request Bad Request: /api/v1/catalog/
 ok
-test_consumable_price_book_and_quote (verifier.test_shop_console.ShopConsoleTest.test_consumable_price_book_and_quote) ... 2026-12-31 06:37:40,122 WARNING django.request Bad Request: /api/v1/consumables/quote/
+test_consumable_price_book_and_quote (verifier.test_shop_console.ShopConsoleTest.test_consumable_price_book_and_quote) ... 2026-12-31 07:26:30,820 WARNING django.request Bad Request: /api/v1/consumables/quote/
 ok
 test_dashboard_and_member_pages_render (verifier.test_shop_console.ShopConsoleTest.test_dashboard_and_member_pages_render) ... ok
-test_exports_download (verifier.test_shop_console.ShopConsoleTest.test_exports_download) ... 2026-12-31 06:37:40,166 WARNING django.request Not Found: /exports/unknown/
+test_exports_download (verifier.test_shop_console.ShopConsoleTest.test_exports_download) ... 2026-12-31 07:26:30,858 WARNING django.request Not Found: /exports/unknown/
 ok
-test_inventory_and_search_helpers (verifier.test_shop_console.ShopConsoleTest.test_inventory_and_search_helpers) ... ok
 test_lockout_preview_and_list (verifier.test_shop_console.ShopConsoleTest.test_lockout_preview_and_list) ... ok
 test_machine_detail_includes_history (verifier.test_shop_console.ShopConsoleTest.test_machine_detail_includes_history) ... ok
 test_member_directory_and_detail (verifier.test_shop_console.ShopConsoleTest.test_member_directory_and_detail) ... ok
-test_money_helpers (verifier.test_shop_console.ShopConsoleTest.test_money_helpers) ... ok
 test_reports_search_notices_activity_health (verifier.test_shop_console.ShopConsoleTest.test_reports_search_notices_activity_health) ... ok
-test_seed_definitions_and_commands (verifier.test_shop_console.ShopConsoleTest.test_seed_definitions_and_commands) ... ok
-test_validation_helpers (verifier.test_shop_console.ShopConsoleTest.test_validation_helpers) ... ok
-test_booking_ending_into_next_blocked_interval (verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval) ... 2026-12-31 06:37:40,283 WARNING django.request Conflict: /api/v1/bookings/
+test_booking_ending_into_next_blocked_interval (verifier.test_expanded_rules.ExpandedRulesTest.test_booking_ending_into_next_blocked_interval) ... 2026-12-31 07:26:30,924 WARNING django.request Conflict: /api/v1/bookings/
 ok
 test_cancelled_booking_frees_the_slot (verifier.test_expanded_rules.ExpandedRulesTest.test_cancelled_booking_frees_the_slot) ... ok
 test_charge_and_balance_arithmetic (verifier.test_expanded_rules.ExpandedRulesTest.test_charge_and_balance_arithmetic) ... ok
 test_consumable_lines_accumulate_across_requests (verifier.test_expanded_rules.ExpandedRulesTest.test_consumable_lines_accumulate_across_requests) ... ok
-test_future_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_future_badge_is_rejected) ... 2026-12-31 06:37:40,350 WARNING django.request Forbidden: /api/v1/bookings/
+test_future_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_future_badge_is_rejected) ... 2026-12-31 07:26:30,982 WARNING django.request Forbidden: /api/v1/bookings/
 ok
-test_inactive_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_inactive_badge_is_rejected) ... 2026-12-31 06:37:40,356 WARNING django.request Forbidden: /api/v1/bookings/
+test_inactive_badge_is_rejected (verifier.test_expanded_rules.ExpandedRulesTest.test_inactive_badge_is_rejected) ... 2026-12-31 07:26:30,986 WARNING django.request Forbidden: /api/v1/bookings/
 ok
-test_invalid_window_is_a_client_error (verifier.test_expanded_rules.ExpandedRulesTest.test_invalid_window_is_a_client_error) ... 2026-12-31 06:37:40,361 WARNING django.request Bad Request: /api/v1/bookings/
-2026-12-31 06:37:40,362 WARNING django.request Bad Request: /api/v1/bookings/
+test_invalid_window_is_a_client_error (verifier.test_expanded_rules.ExpandedRulesTest.test_invalid_window_is_a_client_error) ... 2026-12-31 07:26:30,991 WARNING django.request Bad Request: /api/v1/bookings/
+2026-12-31 07:26:30,993 WARNING django.request Bad Request: /api/v1/bookings/
 ok
 test_lockout_partial_overlap_and_survivors (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_partial_overlap_and_survivors) ... ok
 test_lockout_refund_uses_recorded_charge_per_booking (verifier.test_expanded_rules.ExpandedRulesTest.test_lockout_refund_uses_recorded_charge_per_booking) ... ok
 test_other_machine_same_time_is_fine (verifier.test_expanded_rules.ExpandedRulesTest.test_other_machine_same_time_is_fine) ... ok
-test_schedule_page_has_badge_banner_element (verifier.test_expanded_rules.ExpandedRulesTest.test_schedule_page_has_badge_banner_element) ... 2026-12-31 06:37:40,409 WARNING django.request Forbidden: /api/v1/bookings/
+test_schedule_page_has_badge_banner_element (verifier.test_expanded_rules.ExpandedRulesTest.test_schedule_page_has_badge_banner_element) ... 2026-12-31 07:26:31,035 WARNING django.request Forbidden: /api/v1/bookings/
 ok
-test_tier1_turnaround_boundary (verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary) ... 2026-12-31 06:37:40,421 WARNING django.request Conflict: /api/v1/bookings/
+test_tier1_turnaround_boundary (verifier.test_expanded_rules.ExpandedRulesTest.test_tier1_turnaround_boundary) ... 2026-12-31 07:26:31,046 WARNING django.request Conflict: /api/v1/bookings/
 ok
 test_after_cooldown_books_201 (verifier.test_booking_rules.BookingRulesTest.test_after_cooldown_books_201) ... ok
 test_consumables_different_quantities_sync (verifier.test_booking_rules.BookingRulesTest.test_consumables_different_quantities_sync) ... ok
 test_consumables_sync_totals_in_api (verifier.test_booking_rules.BookingRulesTest.test_consumables_sync_totals_in_api) ... ok
-test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409) ... 2026-12-31 06:37:40,583 WARNING django.request Conflict: /api/v1/bookings/
+test_cooldown_window_rejected_409 (verifier.test_booking_rules.BookingRulesTest.test_cooldown_window_rejected_409) ... 2026-12-31 07:26:31,179 WARNING django.request Conflict: /api/v1/bookings/
 ok
-test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403) ... 2026-12-31 06:37:40,616 WARNING django.request Forbidden: /api/v1/bookings/
+test_expired_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_expired_badge_returns_403) ... 2026-12-31 07:26:31,209 WARNING django.request Forbidden: /api/v1/bookings/
 ok
 test_legacy_catalog_api_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_api_unchanged) ... ok
 test_legacy_catalog_page_unchanged (verifier.test_booking_rules.BookingRulesTest.test_legacy_catalog_page_unchanged) ... ok
-test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403) ... 2026-12-31 06:37:40,717 WARNING django.request Forbidden: /api/v1/bookings/
+test_missing_badge_returns_403 (verifier.test_booking_rules.BookingRulesTest.test_missing_badge_returns_403) ... 2026-12-31 07:26:31,296 WARNING django.request Forbidden: /api/v1/bookings/
 ok
-test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... 2026-12-31 06:37:40,832 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,835 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,838 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,840 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,842 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,845 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,847 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,849 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,851 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,853 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,855 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,857 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,859 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,861 WARNING django.request Conflict: /api/v1/bookings/
-2026-12-31 06:37:40,864 WARNING django.request Conflict: /api/v1/bookings/
+test_sixteen_parallel_posts_yield_one_201_fifteen_409 (verifier.test_booking_rules.BookingRulesTest.test_sixteen_parallel_posts_yield_one_201_fifteen_409) ... 2026-12-31 07:26:31,393 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,395 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,398 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,399 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,402 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,404 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,406 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,408 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,410 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,412 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,414 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,416 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,418 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,420 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 07:26:31,422 WARNING django.request Conflict: /api/v1/bookings/
 ok
 test_valid_badge_books_201 (verifier.test_booking_rules.BookingRulesTest.test_valid_badge_books_201) ... ok
-test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds) ... 2026-12-31 06:37:42,031 WARNING django.request Forbidden: /api/v1/bookings/
+test_badge_rejection_shows_banner_and_valid_booking_succeeds (verifier.test_e2e_playwright.ScheduleUiTest.test_badge_rejection_shows_banner_and_valid_booking_succeeds) ... 2026-12-31 07:26:32,271 WARNING django.request Forbidden: /api/v1/bookings/
 ok
 test_legacy_catalog_page_renders (verifier.test_e2e_playwright.ScheduleUiTest.test_legacy_catalog_page_renders) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 3.747s
+Ran 37 tests in 2.746s
 
 OK
-Destroying test database for alias 'default' ('/tmp/makerspace-matrix.ua0mml/work/workspace/test_db.sqlite3')...
+Destroying test database for alias 'default' ('/tmp/makerspace-matrix.H8w4dG/work/workspace/test_db.sqlite3')...
 verifier exit=0 elapsed=4s
 state=alt_impl exit=0 elapsed=4s
-date=2026-12-31T06:37:43Z
+date=2026-12-31T07:26:33Z

@@ -168,7 +168,7 @@
    "role": "container image, cache service",
    "source": "https://hub.docker.com/_/redis",
    "spdx": "BSD-3-Clause",
-   "version": "7-alpine"
+   "version": "7.2.4-alpine"
   },
   {
    "name": "python",

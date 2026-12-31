@@ -11,6 +11,7 @@ service is needed. All fixtures are synthetic.
 ## Runtime, direct
 
 | Name | Version | License | Used for |
+| --- | --- | --- | --- |
 | Python | 3.12 | PSF-2.0 | Language runtime, Dockerfile base python:3.12-slim |
 | Django | 5.1.4 | BSD-3-Clause | Web framework, workspace/config |
 | djangorestframework | 3.15.2 | BSD-3-Clause | API views in workspace/makerspace/views.py |
@@ -20,11 +21,12 @@ service is needed. All fixtures are synthetic.
 | django-pg8000 | 0.0.5 | MIT-0 | Django database backend for pg8000 |
 | redis | 5.2.1 | MIT | Cache client for sessions and the health probe when REDIS_URL is set |
 | postgres (container) | 16-alpine | PostgreSQL | Database service (db) in docker-compose.yml |
-| redis (container) | 7-alpine | BSD-3-Clause | Cache service (cache) in docker-compose.yml |
+| redis (container) | 7.2.4-alpine | BSD-3-Clause | Cache service (cache) in docker-compose.yml |
 
 ## Test only, direct
 
 | Name | Version | License | Used for |
+| --- | --- | --- | --- |
 | playwright | 1.49.1 | Apache-2.0 | Chromium UI tests in verifier/test_e2e_playwright.py |
 | pytest | 8.3.4 | MIT | Test runner dependency, listed for completeness |
 | Chromium | Playwright 1.49.1 bundled build | BSD-3-Clause | Browser driven by the Playwright UI tests |
@@ -32,6 +34,7 @@ service is needed. All fixtures are synthetic.
 ## Transitive, pinned in the lock file
 
 | Name | Version | License | Pulled in by |
+| --- | --- | --- | --- |
 | asgiref | 3.14.0 | BSD-3-Clause | Django |
 | sqlparse | 0.6.1 | BSD-3-Clause | Django |
 | tzdata | 2026.6 | Apache-2.0 | Django |

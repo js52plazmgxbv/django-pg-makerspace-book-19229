@@ -46,12 +46,12 @@ of the direct runtime and test dependencies:
 | whitenoise | 6.8.2 | MIT | Static files |
 | gunicorn | 23.0.0 | MIT | App server |
 | pg8000 | 1.31.2 | BSD-3-Clause | Postgres driver (pure Python) |
-| django-pg8000 | 0.0.5 | MIT | Django backend for pg8000 |
+| django-pg8000 | 0.0.5 | MIT-0 | Django backend for pg8000 |
 | playwright | 1.49.1 | Apache-2.0 | Browser UI tests |
 | pytest | 8.3.4 | MIT | Test runner support |
 | redis | 5.2.1 | MIT | Cache client |
 | postgres (container image) | 16-alpine | PostgreSQL License | Database server |
-| redis (container image) | 7-alpine | BSD-3-Clause | Cache server |
+| redis (container image) | 7.2.4-alpine | BSD-3-Clause | Cache server |
 
 Transitive dependencies (asgiref, sqlparse, tzdata, asn1crypto,
 scramp, python-dateutil, pytz, typing_extensions, packaging,

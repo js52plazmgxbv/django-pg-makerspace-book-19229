@@ -82,8 +82,13 @@ exactly as they are:
 
 The same code runs in two shapes, selected by environment:
 
-- Offline sandbox: SQLite and a local memory cache, runnable as plain Python.
-  This is how the evidence logs in `audit/` were produced.
+- Offline sandbox: SQLite and a local memory cache, runnable as
+  plain Python for the local comparison matrix. The `audit/`
+  directory holds two kinds of measured evidence: the local
+  matrix logs (`nop`, `oracle`, `alt`, and negative controls from
+  `verifier/run_matrix.sh`) and the real Postgres 16 plus Redis
+  Docker Compose acceptance evidence (`live_compose_proof.txt`
+  and the `model_trial_*` files).
 - Compose stack: the `api` service (Django under Gunicorn) talks
   to the `db` service (Postgres 16) through the pinned `pg8000`
   driver and its `django-pg8000` backend, and to the `cache`

@@ -1,4 +1,2 @@
--- Extensions the booking schema relies on in Postgres.
--- The exclusion constraint migration also creates this extension,
--- so a database restored without the init scripts still converges.
+-- Enable btree_gist extension for range indexing support on PostgreSQL.
 CREATE EXTENSION IF NOT EXISTS btree_gist;

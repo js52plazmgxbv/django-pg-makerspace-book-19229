@@ -26,7 +26,7 @@ SECRET_PATTERNS = [
 ]
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 ALLOWED_EMAIL_SUFFIXES = ("@example.invalid", "@users.noreply.github.com")
-COPYLEFT = re.compile(r"\b(AGPL|LGPL|GPL|MPL)-?[0-9]")
+COPYLEFT = re.compile(r"\b(AGPL|LGPL|GPL|MPL|SSPL|RSAL)-?[0-9]")
 BANNED_CHARS = {"\u2014": "em dash", "\u2013": "en dash",
                 "\u2022": "unicode bullet", "\u2192": "unicode arrow"}
 BOLD_LABEL = re.compile(r"^- \*\*[^*]+\*\*:", re.M)

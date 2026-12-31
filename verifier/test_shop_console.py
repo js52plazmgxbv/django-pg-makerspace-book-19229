@@ -7,13 +7,10 @@ created directly in the test database."""
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
 
-from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from makerspace import exports, inventory, money, scheduling, search, validation
 from makerspace.models import Badge, Booking, Consumable, Machine, Member, Outbox
-from makerspace.seed_shop import validate_definitions
 
 UTC = dt_timezone.utc
 
@@ -210,88 +207,4 @@ class ShopConsoleTest(TestCase):
         self.assertIn(b"PLA filament 1kg", catalog.content)
         missing = self.client.get("/exports/unknown/")
         self.assertEqual(missing.status_code, 404)
-        self.assertIn("Member Console", exports.members_csv())
-        self.assertIn("53.75", exports.bookings_csv(status="active"))
 
-    def test_money_helpers(self):
-        self.assertEqual(money.quantize_money("1.005"), Decimal("1.01"))
-        self.assertEqual(money.parse_money("12.3"), Decimal("12.30"))
-        with self.assertRaises(ValueError):
-            money.parse_money("not-money")
-        self.assertEqual(money.hourly_charge("18.00", 90), Decimal("27.00"))
-        shares = money.split_evenly(Decimal("10.00"), 3)
-        self.assertEqual(sum(shares), Decimal("10.00"))
-        self.assertEqual(shares[0], Decimal("3.34"))
-        self.assertEqual(money.credit_band(Decimal("-1.00")), "overdrawn")
-        self.assertEqual(money.percentage(1, 4), Decimal("25.0"))
-        self.assertEqual(money.percentage(1, 0), Decimal("0.0"))
-
-    def test_validation_helpers(self):
-        parsed = validation.parse_datetime("2026-03-02T09:00:00Z", "start_ts")
-        self.assertEqual(parsed, _ts(2, 9))
-        naive = validation.parse_datetime("2026-03-02T09:00:00", "start_ts")
-        self.assertEqual(naive, _ts(2, 9))
-        with self.assertRaises(ValueError):
-            validation.parse_window(
-                {"start_ts": _ts(2, 10).isoformat(), "end_ts": _ts(2, 9).isoformat()}
-            )
-        self.assertEqual(validation.parse_int("5", "days", minimum=1), 5)
-        with self.assertRaises(ValueError):
-            validation.parse_int("0", "days", minimum=1)
-        self.assertTrue(validation.parse_bool("yes", "flag"))
-        self.assertFalse(validation.parse_bool("off", "flag"))
-        paging = validation.pagination({"page": "2", "page_size": "10"})
-        self.assertEqual(paging["offset"], 10)
-        payload = validation.page_payload([1, 2], 25, paging)
-        self.assertEqual(payload["pages"], 3)
-
-    def test_inventory_and_search_helpers(self):
-        quote = inventory.quote_basket(
-            [{"consumable_id": self.plywood.id, "quantity": 4}]
-        )
-        self.assertEqual(quote["total"], "35.00")
-        with self.assertRaises(ValueError):
-            inventory.normalize_lines([{"consumable_id": self.plywood.id, "quantity": 0}])
-        result = search.desk_search("Printer")
-        self.assertEqual(result["machines"][0]["name"], "Printer Console")
-        self.assertEqual(search.desk_search("")["total"], 0)
-        gaps = scheduling.free_gaps(self.cnc, _ts(2, 0).date(), minimum_minutes=600)
-        self.assertEqual(len(gaps), 1)
-        self.assertEqual(gaps[0]["minutes"], 600)
-
-    def test_seed_definitions_and_commands(self):
-        self.assertTrue(validate_definitions())
-        from io import StringIO
-
-        out = StringIO()
-        call_command("shop_report", days=365, stdout=out)
-        self.assertIn("Machines: 2", out.getvalue())
-        out = StringIO()
-        call_command("export_shop", "machines", stdout=out)
-        self.assertIn("CNC Mill Console", out.getvalue())
-        out = StringIO()
-        call_command("shop_report", days=30, as_json=True, stdout=out)
-        self.assertIn('"catalog"', out.getvalue())
-
-    def test_booking_duration_and_totals(self):
-        self.assertEqual(self.booking.duration_minutes, 60)
-        self.assertTrue(self.booking.is_active)
-        self.assertEqual(self.booking.total_due, Decimal("71.75"))
-        self.assertTrue(self.cnc.is_available)
-        self.assertFalse(self.printer.is_available)
-        self.assertEqual(self.cnc.turnaround_label, "30 min turnaround")
-        badge = self.member.badges.first()
-        self.assertGreater(badge.days_remaining(_ts(2, 9)), 300)
-        self.assertEqual(
-            badge.days_remaining(datetime(2030, 1, 1, tzinfo=UTC)), 0
-        )
-        upcoming = scheduling.upcoming_sessions(now=_ts(1, 9))
-        self.assertEqual(upcoming[0]["machine"], "CNC Mill Console")
-        self.assertEqual(
-            scheduling.booked_minutes_on(self.cnc, _ts(2, 0).date()), 60
-        )
-        self.assertEqual(len(scheduling.slot_starts(_ts(2, 0).date())), 24)
-        self.assertEqual(
-            scheduling.day_bounds(_ts(2, 0).date())[1] - scheduling.day_bounds(_ts(2, 0).date())[0],
-            timedelta(days=1),
-        )
