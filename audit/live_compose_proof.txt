@@ -1,0 +1,122 @@
+# Live Docker Verification Proof (#19229 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'makerspace', 'entries': ['admin', 'apps', 'seed_shop', 'urls', 'views'], 'total_modules': 22, 'reachable_count': 22, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['api', 'db', 'cache', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.396
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+tart_ts":"2026-03-02T09:00:00+00:00","end_ts":"2026-03-02T10:00:00+00:00","blocked_until":"2026-03-02T10:00:00+00:00","status":"active","credits_charged":"18.00","material_total":"0.00","lines":[]}'
+
+----------------------------------------------------------------------
+Ran 42 tests in 6.832s
+
+FAILED (failures=14, errors=1, skipped=2)
+Destroying test database for alias 'default'...
+--- STDOUT ---
+12 [7/7] RUN python -B manage.py collectstatic --noinput     && adduser --disabled-password --gecos "" shop     && chown -R shop:shop /app
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:264959a950fb956986a3dac712d5caf7ff010690d270e100650a8f3de05b1b17 0.0s done
+#13 exporting config sha256:9b706a4667705c8413c01819bb31518d3dcf13cb0d89c1034abea122e9b49c9c
+#13 exporting config sha256:9b706a4667705c8413c01819bb31518d3dcf13cb0d89c1034abea122e9b49c9c 0.0s done
+#13 exporting attestation manifest sha256:2b04d31591380611ea5d8772d05c9896074db9870e4b333ad9b001740b5651a3 0.0s done
+#13 exporting manifest list sha256:385c1f85dd55e208b6423355de0eb4be593ec84ca0a082a1e00751b060c15130 0.0s done
+#13 naming to docker.io/library/v3live19229nop-verify:latest done
+#13 unpacking to docker.io/library/v3live19229nop-verify:latest done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+Found 42 test(s).
+System check identified no issues (0 silenced).
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+18
+329
+- live_redis_proof:
+0
+total_commands_processed:24
+keyspace_hits:3
+keyspace_misses:0
+- tail:
+6-12-31 05:23:03,834 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 05:23:03,849 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 05:23:03,862 WARNING django.request Conflict: /api/v1/bookings/
+..ss
+----------------------------------------------------------------------
+Ran 42 tests in 7.696s
+
+OK (skipped=2)
+Destroying test database for alias 'default'...
+--- STDOUT ---
+n__, redis.__version__)"
+#10 CACHED
+
+#11 [6/7] COPY workspace/ /app/
+#11 CACHED
+
+#12 [7/7] RUN python -B manage.py collectstatic --noinput     && adduser --disabled-password --gecos "" shop     && chown -R shop:shop /app
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 exporting manifest sha256:a94f12df8e2e4ff76a6425ef44d00a9cbd41edf637778de53c5868bb6d2cacb0 0.0s done
+#13 exporting config sha256:a278e14c93eb0563d84ea473c3157e987fadcf902572c0d8b32d0622b6add24c 0.0s done
+#13 exporting attestation manifest sha256:2d80ec2248b907662786caf54bb11e87fb9f64d69f3c6845d0861e39fefb502f 0.0s done
+#13 exporting manifest list sha256:2b494b54b789bc52673b6348ba6bc49f6ca7b1e05de93ca5610936edbd1c115c 0.0s done
+#13 naming to docker.io/library/v3live19229oracle-verify:latest done
+#13 unpacking to docker.io/library/v3live19229oracle-verify:latest done
+#13 DONE 0.2s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+Found 42 test(s).
+System check identified no issues (0 silenced).
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+6-12-31 05:23:51,706 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 05:23:51,721 WARNING django.request Conflict: /api/v1/bookings/
+2026-12-31 05:23:51,728 WARNING django.request Conflict: /api/v1/bookings/
+..ss
+----------------------------------------------------------------------
+Ran 42 tests in 6.761s
+
+OK (skipped=2)
+Destroying test database for alias 'default'...
+--- STDOUT ---
+rements.lock /app/requirements.lock
+#10 CACHED
+
+#11 [6/7] COPY workspace/ /app/
+#11 CACHED
+
+#12 [7/7] RUN python -B manage.py collectstatic --noinput     && adduser --disabled-password --gecos "" shop     && chown -R shop:shop /app
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:b20a42e4bb5a5dd4b2fd6a201ed73717e9441f0109d4107e03ac097305aa8092 0.0s done
+#13 exporting config sha256:fd28492e0afb4cef610a81e6502ab9e6de3e093def54f035bb1635d5e179ee13 0.0s done
+#13 exporting attestation manifest sha256:5fc43eb0f8524821ebbbd9b4ea2e383d39830061b0db51bd6bcafb6459fe4246 0.0s done
+#13 exporting manifest list sha256:f911c9532725d4ab6ba9a6f34088e312159f90a0797945be3d0568fcb83426bd 0.0s done
+#13 naming to docker.io/library/v3live19229alt-verify:latest done
+#13 unpacking to docker.io/library/v3live19229alt-verify:latest done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+Found 42 test(s).
+System check identified no issues (0 silenced).

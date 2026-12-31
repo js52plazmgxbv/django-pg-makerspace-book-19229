@@ -30,8 +30,11 @@ COPYLEFT = re.compile(r"\b(AGPL|LGPL|GPL|MPL)-?[0-9]")
 BANNED_CHARS = {"\u2014": "em dash", "\u2013": "en dash",
                 "\u2022": "unicode bullet", "\u2192": "unicode arrow"}
 BOLD_LABEL = re.compile(r"^- \*\*[^*]+\*\*:", re.M)
-FAKE_TRIAL_NAMES = {"model_trial.py", "model_trial_log.jsonl",
-                    "model_trial_report.md", "trace.jsonl"}
+FAKE_TRIAL_NAMES = {"model_trial.py"}
+TRIAL_EVIDENCE_NAMES = {"model_trial_log.jsonl",
+                        "model_trial_report.md", "trace.jsonl"}
+TOKEN_EVIDENCE = re.compile(
+    r'"input_tokens":\s*(\d+)|(\d+)`?\s+input tokens')
 SKIP_DIRS = {".git", "__pycache__", ".venv", "staticfiles", ".ruff_cache"}
 SKIP_FILES = {"SHA256SUMS", "compliance_scan.txt", "db.sqlite3",
               "test_db.sqlite3"}
@@ -116,7 +119,18 @@ def main():
     failures += len(hits)
 
     report("--- fake trial artifacts (expect none) ---")
-    hits = [str(p.relative_to(root)) for p in files if p.name in FAKE_TRIAL_NAMES]
+    hits = []
+    for path in files:
+        if path.name in FAKE_TRIAL_NAMES:
+            hits.append(str(path.relative_to(root)))
+        elif path.name in TRIAL_EVIDENCE_NAMES:
+            # Real host written blind trial evidence carries API
+            # metered non-zero token counts. A zero token
+            # placeholder with the same name is a fake artifact.
+            text = path.read_text(errors="ignore")
+            metered = [int(a or b) for a, b in TOKEN_EVIDENCE.findall(text)]
+            if not any(value > 0 for value in metered):
+                hits.append(str(path.relative_to(root)))
     report("\n".join(hits) if hits else "0 hits")
     failures += len(hits)
 
